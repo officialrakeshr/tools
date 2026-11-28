@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debt Snowball vs Avalanche Calculator — Fast Debt Payoff Planner</title>
+    <meta name="description" content="Free interactive Debt Snowball and Debt Avalanche calculator. Calculate your exact debt-free date, total interest saved, and monthly payoff schedule.">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-emerald-500 selection:text-white">
+
+    <!-- Top Navigation / Brand Header -->
+    <header class="border-b border-slate-800/80 bg-slate-900/60 backdrop-blur sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <span class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-xl shadow-lg shadow-emerald-500/20">⚡</span>
+                <div>
+                    <h1 class="font-extrabold text-base sm:text-lg tracking-tight text-white">DebtFreeEngine<span class="text-emerald-400">.io</span></h1>
+                    <p class="text-[11px] text-slate-400 font-medium">Free Snowball vs Avalanche Calculator</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-3">
+                <a href="https://rakeshaurro.gumroad.com/l/zxgca" target="_blank" rel="noopener noreferrer" 
+                   class="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition-all shadow-md shadow-emerald-500/20 hover:scale-[1.02]">
+                    <span>Get Excel / Sheets Pro Version</span>
+                    <span>→</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-8 sm:py-12 space-y-8">
+        <div class="text-center max-w-2xl mx-auto space-y-3">
+            <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-emerald-950/60 border border-emerald-500/30 text-emerald-300 text-xs font-medium">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>100% Free & Private — No login, zero data collected</span>
+            </div>
+            <h2 class="text-3xl sm:text-4xl font-black tracking-tight text-white">
+                Find Your Exact <span class="bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">Debt-Free Date</span>
+            </h2>
+            <p class="text-sm sm:text-base text-slate-400">
+                Compare the psychological momentum of <strong>Debt Snowball</strong> against the mathematical interest savings of <strong>Debt Avalanche</strong> in real-time.
+            </p>
+        </div>
+
+        <!-- Strategy Selector & Extra Cash Bar -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-900/90 border border-slate-800 p-5 rounded-2xl shadow-xl">
+            <!-- Strategy Selector -->
+            <div class="space-y-2">
+                <label class="text-xs font-bold uppercase tracking-wider text-slate-400">Payoff Strategy</label>
+                <div class="grid grid-cols-2 gap-2 bg-slate-950 p-1 rounded-xl border border-slate-800">
+                    <button id="btnSnowball" onclick="setStrategy('snowball')" 
+                            class="py-2 px-3 rounded-lg text-xs font-bold transition-all bg-emerald-500 text-slate-950 shadow">
+                        Snowball (Fast Wins)
+                    </button>
+                    <button id="btnAvalanche" onclick="setStrategy('avalanche')" 
+                            class="py-2 px-3 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white">
+                        Avalanche (Save Interest)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Currency Selector -->
+            <div class="space-y-2">
+                <label class="text-xs font-bold uppercase tracking-wider text-slate-400">Currency</label>
+                <select id="currencySelect" onchange="renderAll()" 
+                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-emerald-500">
+                    <option value="₹">₹ INR (Indian Rupee)</option>
+                    <option value="$" selected>$ USD (US Dollar)</option>
+                    <option value="£">£ GBP (British Pound)</option>
+                    <option value="€">€ EUR (Euro)</option>
+                    <option value="A$">A$ AUD (Australian Dollar)</option>
+                    <option value="C$">C$ CAD (Canadian Dollar)</option>
+                </select>
+            </div>
+
+            <!-- Extra Monthly Cash Accelerator -->
+            <div class="space-y-2">
+                <div class="flex justify-between items-center">
+                    <label class="text-xs font-bold uppercase tracking-wider text-slate-400">Extra Monthly Payment</label>
+                    <span id="extraAmountBadge" class="text-xs font-extrabold text-emerald-400">$200/mo</span>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <input type="range" id="extraPaymentRange" min="0" max="2000" step="25" value="200" oninput="updateExtraPayment(this.value)" 
+                           class="w-full h-2 bg-slate-950 rounded-lg appearance-none cursor-pointer accent-emerald-500">
+                    <input type="number" id="extraPaymentInput" value="200" min="0" max="50000" step="25" oninput="updateExtraPayment(this.value)" 
+                           class="w-24 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs text-center font-bold text-slate-200 focus:outline-none focus:border-emerald-500">
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI Metrics Ribbon -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-slate-900/80 border border-slate-800/80 p-4 rounded-2xl relative overflow-hidden">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Balance</div>
+                <div id="kpiTotalDebt" class="text-2xl sm:text-3xl font-black text-white mt-1">$0</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Across all debts</div>
+                <div class="absolute -right-2 -bottom-2 w-12 h-12 bg-emerald-500/5 rounded-full pointer-events-none"></div>
+            </div>
+
+            <div class="bg-slate-900/80 border border-slate-800/80 p-4 rounded-2xl relative overflow-hidden">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Interest to Pay</div>
+                <div id="kpiTotalInterest" class="text-2xl sm:text-3xl font-black text-amber-400 mt-1">$0</div>
+                <div id="kpiInterestSaved" class="text-[11px] text-emerald-400 font-medium mt-0.5">Save $0 vs min payments</div>
+                <div class="absolute -right-2 -bottom-2 w-12 h-12 bg-amber-500/5 rounded-full pointer-events-none"></div>
+            </div>
+
+            <div class="bg-slate-900/80 border border-slate-800/80 p-4 rounded-2xl relative overflow-hidden">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Months to Freedom</div>
+                <div id="kpiMonths" class="text-2xl sm:text-3xl font-black text-emerald-400 mt-1">0 mos</div>
+                <div id="kpiMonthsSaved" class="text-[11px] text-slate-400 font-medium mt-0.5">0 months faster</div>
+                <div class="absolute -right-2 -bottom-2 w-12 h-12 bg-emerald-500/5 rounded-full pointer-events-none"></div>
+            </div>
+
+            <div class="bg-slate-900/80 border border-slate-800/80 p-4 rounded-2xl relative overflow-hidden">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Debt-Free Milestone</div>
+                <div id="kpiDebtFreeDate" class="text-2xl sm:text-3xl font-black text-teal-300 mt-1">—</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Exact projected date</div>
+                <div class="absolute -right-2 -bottom-2 w-12 h-12 bg-teal-500/5 rounded-full pointer-events-none"></div>
+            </div>
+        </div>
+
+        <!-- Main Layout: Debts List on Left, Chart on Right -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Debt Input Manager (Left 6 cols) -->
+            <div class="lg:col-span-6 space-y-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="font-extrabold text-lg text-white">Your Debts</h3>
+                        <p class="text-xs text-slate-400">Credit cards, auto loans, personal & student debt</p>
+                    </div>
+                    <button onclick="addDebtRow()" 
+                            class="px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500 hover:text-slate-950 text-xs font-bold transition-all flex items-center space-x-1">
+                        <span>+ Add Debt</span>
+                    </button>
+                </div>
+
+                <!-- Debts Container -->
+                <div id="debtsContainer" class="space-y-3">
+                    <!-- Dynamic debt cards inserted via JS -->
+                </div>
+            </div>
+
+            <!-- Visualization & Payoff Graph (Right 6 cols) -->
+            <div class="lg:col-span-6 space-y-4">
+                <div class="bg-slate-900/90 border border-slate-800 p-5 rounded-2xl shadow-xl flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="font-extrabold text-base text-white">Debt Payoff Timeline</h3>
+                            <p class="text-xs text-slate-400">Principal balance trajectory over time</p>
+                        </div>
+                        <span id="chartMethodBadge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 uppercase">
+                            Snowball Method
+                        </span>
+                    </div>
+
+                    <!-- Canvas Chart -->
+                    <div class="h-64 sm:h-72 w-full relative">
+                        <canvas id="payoffChart"></canvas>
+                    </div>
+
+                    <!-- Payoff Order Sequence -->
+                    <div class="mt-6 border-t border-slate-800 pt-4">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Elimination Priority Order</h4>
+                        <div id="eliminationOrder" class="flex flex-wrap gap-2 text-xs">
+                            <!-- Injected by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pro Callout Box (Gumroad Funnel) -->
+                <div class="bg-gradient-to-br from-emerald-950/60 via-slate-900 to-slate-900 border border-emerald-500/30 p-5 rounded-2xl relative overflow-hidden shadow-xl">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div class="space-y-1">
+                            <div class="inline-flex items-center space-x-1 text-[11px] font-extrabold text-emerald-400 uppercase tracking-wider">
+                                <span>⭐ Need 100% Offline Tracking?</span>
+                            </div>
+                            <h4 class="font-extrabold text-base text-white">Smart Wealth & Debt Snowball Planner (Excel + Sheets)</h4>
+                            <p class="text-xs text-slate-400 leading-relaxed max-w-md">
+                                Own the full command dashboard with 50/30/20 budget planner, sinking funds, and net worth engine. Pay once, use forever.
+                            </p>
+                        </div>
+                        <a href="https://rakeshaurro.gumroad.com/l/zxgca" target="_blank" rel="noopener noreferrer" 
+                           class="whitespace-nowrap px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs transition-all shadow-lg shadow-emerald-500/20 hover:scale-105">
+                            Download ($0.99+) →
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Strategy FAQ & Explanations (SEO Organic Content) -->
+        <section class="mt-12 border-t border-slate-800/80 pt-10 grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
+            <div class="bg-slate-900/40 border border-slate-800/60 p-5 rounded-2xl space-y-2">
+                <h4 class="font-extrabold text-white text-base flex items-center space-x-2">
+                    <span>❄️ Debt Snowball Method</span>
+                </h4>
+                <p class="text-slate-400 text-xs leading-relaxed">
+                    Popularized by Dave Ramsey. You list debts from smallest balance to largest balance, paying minimums on everything except the smallest. When the first debt is eliminated, you roll its entire payment into the next smallest. The rapid psychological momentum of early wins keeps you motivated until the end.
+                </p>
+            </div>
+
+            <div class="bg-slate-900/40 border border-slate-800/60 p-5 rounded-2xl space-y-2">
+                <h4 class="font-extrabold text-white text-base flex items-center space-x-2">
+                    <span>🏔️ Debt Avalanche Method</span>
+                </h4>
+                <p class="text-slate-400 text-xs leading-relaxed">
+                    The mathematically optimal strategy. You list debts from highest interest rate (APR) to lowest interest rate. By aggressively eliminating predatory high-interest credit cards first, you save the maximum amount of money in total interest fees and often finish months earlier.
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/80 py-8 text-center text-xs text-slate-500">
+        <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p>© 2026 DebtFreeEngine.io • Built for financial independence.</p>
+            <div class="flex items-center space-x-4">
+                <a href="https://rakeshaurro.gumroad.com/l/zxgca" class="hover:text-emerald-400 transition-colors">Excel Planner</a>
+                <a href="https://rakeshaurro.gumroad.com/l/nemzip" class="hover:text-emerald-400 transition-colors">Freelancer OS</a>
+                <a href="https://rakeshaurro.gumroad.com/l/zgwlqs" class="hover:text-emerald-400 transition-colors">AI Prompt Vault</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Core Interactive Logic Script -->
+    <script>
+        let currentStrategy = 'snowball';
+        let debts = [
+            { id: 1, name: "Credit Card Alpha", balance: 1800, rate: 22.9, minPay: 60 },
+            { id: 2, name: "Auto Loan", balance: 8500, rate: 6.8, minPay: 210 },
+            { id: 3, name: "Medical Bill", balance: 650, rate: 0.0, minPay: 50 },
+            { id: 4, name: "Student Loan", balance: 14000, rate: 5.2, minPay: 160 }
+        ];
+        let extraMonthlyPayment = 200;
+        let chartInstance = null;
+
+        function setStrategy(strategy) {
+            currentStrategy = strategy;
+            const btnSnowball = document.getElementById('btnSnowball');
+            const btnAvalanche = document.getElementById('btnAvalanche');
+            const badge = document.getElementById('chartMethodBadge');
+
+            if (strategy === 'snowball') {
+                btnSnowball.className = "py-2 px-3 rounded-lg text-xs font-bold transition-all bg-emerald-500 text-slate-950 shadow";
+                btnAvalanche.className = "py-2 px-3 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white";
+                badge.innerText = "Snowball (Lowest Balance First)";
+            } else {
+                btnAvalanche.className = "py-2 px-3 rounded-lg text-xs font-bold transition-all bg-emerald-500 text-slate-950 shadow";
+                btnSnowball.className = "py-2 px-3 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white";
+                badge.innerText = "Avalanche (Highest APR First)";
+            }
+            renderAll();
+        }
+
+        function updateExtraPayment(val) {
+            val = Math.max(0, parseFloat(val) || 0);
+            extraMonthlyPayment = val;
+            const curr = document.getElementById('currencySelect').value;
+            document.getElementById('extraPaymentRange').value = val;
+            document.getElementById('extraPaymentInput').value = val;
+            document.getElementById('extraAmountBadge').innerText = `${curr}${val.toLocaleString()}/mo`;
+            renderAll();
+        }
+
+        function addDebtRow() {
+            const nextId = debts.length ? Math.max(...debts.map(d => d.id)) + 1 : 1;
+            debts.push({
+                id: nextId,
+                name: `Debt #${nextId}`,
+                balance: 1000,
+                rate: 15.0,
+                minPay: 40
+            });
+            renderDebtsList();
+            renderAll();
+        }
+
+        function removeDebt(id) {
+            debts = debts.filter(d => d.id !== id);
+            renderDebtsList();
+            renderAll();
+        }
+
+        function updateDebt(id, field, value) {
+            const d = debts.find(item => item.id === id);
+            if (!d) return;
+            if (field === 'name') d.name = value;
+            else d[field] = parseFloat(value) || 0;
+            renderAll();
+        }
+
+        function renderDebtsList() {
+            const container = document.getElementById('debtsContainer');
+            const curr = document.getElementById('currencySelect').value;
+            container.innerHTML = debts.map(d => `
+                <div class="bg-slate-900/80 border border-slate-800 p-3.5 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 group hover:border-slate-700 transition-colors">
+                    <div class="w-full sm:w-1/3">
+                        <input type="text" value="${d.name}" onchange="updateDebt(${d.id}, 'name', this.value)"
+                               class="bg-transparent font-bold text-sm text-slate-100 focus:outline-none focus:border-b focus:border-emerald-500 w-full">
+                        <div class="text-[11px] text-slate-500">APR: ${d.rate}% • Min: ${curr}${d.minPay}</div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 w-full sm:w-2/3">
+                        <div>
+                            <label class="text-[10px] text-slate-400 block font-medium">Balance (${curr})</label>
+                            <input type="number" value="${d.balance}" oninput="updateDebt(${d.id}, 'balance', this.value)"
+                                   class="bg-slate-950 border border-slate-800 rounded-lg px-2 py-1 text-xs text-slate-200 w-full focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="text-[10px] text-slate-400 block font-medium">APR (%)</label>
+                            <input type="number" step="0.1" value="${d.rate}" oninput="updateDebt(${d.id}, 'rate', this.value)"
+                                   class="bg-slate-950 border border-slate-800 rounded-lg px-2 py-1 text-xs text-slate-200 w-full focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div class="flex items-center space-x-1.5">
+                            <div class="flex-1">
+                                <label class="text-[10px] text-slate-400 block font-medium">Min Pay</label>
+                                <input type="number" value="${d.minPay}" oninput="updateDebt(${d.id}, 'minPay', this.value)"
+                                       class="bg-slate-950 border border-slate-800 rounded-lg px-2 py-1 text-xs text-slate-200 w-full focus:outline-none focus:border-emerald-500">
+                            </div>
+                            <button onclick="removeDebt(${d.id})" title="Remove Debt"
+                                    class="text-slate-600 hover:text-red-400 p-1 text-sm mt-3.5 transition-colors">✕</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function simulatePayoff(strategy, extraPayment) {
+            let activeDebts = debts.map(d => ({
+                id: d.id,
+                name: d.name,
+                balance: d.balance,
+                monthlyRate: (d.rate / 100) / 12,
+                minPay: d.minPay,
+                paidOff: false
+            }));
+
+            // Sort according to strategy
+            if (strategy === 'snowball') {
+                activeDebts.sort((a, b) => a.balance - b.balance);
+            } else {
+                activeDebts.sort((a, b) => (b.monthlyRate * 12) - (a.monthlyRate * 12));
+            }
+
+            let month = 0;
+            let totalInterest = 0;
+            let monthlySnapshots = [];
+            let freedPayment = 0;
+            const maxMonths = 360; // 30 year cap
+
+            while (activeDebts.some(d => d.balance > 0.01) && month < maxMonths) {
+                month++;
+                let totalCurrentBalance = activeDebts.reduce((sum, d) => sum + Math.max(0, d.balance), 0);
+                monthlySnapshots.push({ month, totalBalance: Math.round(totalCurrentBalance) });
+
+                // Apply interest
+                for (let d of activeDebts) {
+                    if (d.balance > 0) {
+                        let interest = d.balance * d.monthlyRate;
+                        totalInterest += interest;
+                        d.balance += interest;
+                    }
+                }
+
+                // Pay minimums
+                let availableExtra = extraPayment + freedPayment;
+                for (let d of activeDebts) {
+                    if (d.balance > 0) {
+                        let pay = Math.min(d.balance, d.minPay);
+                        d.balance -= pay;
+                        if (d.balance <= 0.01) {
+                            d.balance = 0;
+                            if (!d.paidOff) {
+                                d.paidOff = true;
+                                freedPayment += d.minPay;
+                            }
+                        }
+                    }
+                }
+
+                // Apply extra snowball / avalanche payment to target
+                for (let d of activeDebts) {
+                    if (d.balance > 0) {
+                        let pay = Math.min(d.balance, availableExtra);
+                        d.balance -= pay;
+                        availableExtra -= pay;
+                        if (d.balance <= 0.01) {
+                            d.balance = 0;
+                            if (!d.paidOff) {
+                                d.paidOff = true;
+                                freedPayment += d.minPay;
+                            }
+                        }
+                        if (availableExtra <= 0) break;
+                    }
+                }
+            }
+
+            return {
+                months: month,
+                totalInterest: Math.round(totalInterest),
+                monthlySnapshots,
+                order: activeDebts.map(d => d.name)
+            };
+        }
+
+        function renderAll() {
+            const curr = document.getElementById('currencySelect').value;
+            const totalBalance = debts.reduce((sum, d) => sum + (parseFloat(d.balance) || 0), 0);
+            document.getElementById('kpiTotalDebt').innerText = `${curr}${Math.round(totalBalance).toLocaleString()}`;
+
+            // Simulate accelerated plan
+            const plan = simulatePayoff(currentStrategy, extraMonthlyPayment);
+            // Simulate baseline plan (no extra payment)
+            const baseline = simulatePayoff(currentStrategy, 0);
+
+            const interestSaved = Math.max(0, baseline.totalInterest - plan.totalInterest);
+            const monthsSaved = Math.max(0, baseline.months - plan.months);
+
+            document.getElementById('kpiTotalInterest').innerText = `${curr}${plan.totalInterest.toLocaleString()}`;
+            document.getElementById('kpiInterestSaved').innerText = `Save ${curr}${interestSaved.toLocaleString()} vs min payments`;
+
+            document.getElementById('kpiMonths').innerText = `${plan.months} mos`;
+            document.getElementById('kpiMonthsSaved').innerText = `${monthsSaved} months faster`;
+
+            // Milestone Date
+            const futureDate = new Date();
+            futureDate.setMonth(futureDate.getMonth() + plan.months);
+            const options = { year: 'numeric', month: 'short' };
+            document.getElementById('kpiDebtFreeDate').innerText = futureDate.toLocaleDateString(undefined, options);
+
+            // Elimination Order Badges
+            const orderContainer = document.getElementById('eliminationOrder');
+            orderContainer.innerHTML = plan.order.map((name, i) => `
+                <span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700/80 text-slate-300 font-semibold flex items-center space-x-1">
+                    <span class="text-emerald-400 font-black">#${i + 1}</span>
+                    <span>${name}</span>
+                </span>
+            `).join('');
+
+            // Update Chart
+            updateChart(plan.monthlySnapshots, baseline.monthlySnapshots);
+        }
+
+        function updateChart(planData, baselineData) {
+            const ctx = document.getElementById('payoffChart').getContext('2d');
+            const labels = planData.filter((_, idx) => idx % Math.max(1, Math.floor(planData.length / 15)) === 0).map(d => `Mo ${d.month}`);
+            const dataPoints = planData.filter((_, idx) => idx % Math.max(1, Math.floor(planData.length / 15)) === 0).map(d => d.totalBalance);
+
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Remaining Debt Balance',
+                        data: dataPoints,
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        fill: true,
+                        tension: 0.35,
+                        borderWidth: 3,
+                        pointBackgroundColor: '#10b981',
+                        pointRadius: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const curr = document.getElementById('currencySelect').value;
+                                    return `Balance: ${curr}${context.parsed.y.toLocaleString()}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(51, 65, 85, 0.3)' },
+                            ticks: { color: '#94a3b8', font: { size: 10 } }
+                        },
+                        y: {
+                            grid: { color: 'rgba(51, 65, 85, 0.3)' },
+                            ticks: {
+                                color: '#94a3b8',
+                                font: { size: 10 },
+                                callback: function(val) {
+                                    const curr = document.getElementById('currencySelect').value;
+                                    return curr + val.toLocaleString();
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize on page load
+        renderDebtsList();
+        renderAll();
+    </script>
+</body>
+</html>
