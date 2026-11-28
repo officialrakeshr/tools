@@ -3,8 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Debt Snowball vs Avalanche Calculator — Fast Debt Payoff Planner</title>
-    <meta name="description" content="Free interactive Debt Snowball and Debt Avalanche calculator. Calculate your exact debt-free date, total interest saved, and monthly payoff schedule.">
+    <title>OmniTool Hub — Free Financial, Business & AI Productivity Suite</title>
+    <meta name="description" content="All-in-one free web utility suite: Debt Snowball vs Avalanche calculator, instant professional invoice generator, SIP compound wealth calculator, 50/30/20 budget planner, and curated AI prompt vault.">
+    <meta name="keywords" content="debt snowball calculator, invoice generator, sip calculator, compound interest, ai prompts, budget planner, free finance tools">
+    
+    <!-- Google AdSense Integration (Replace ca-pub-XXXXXXXXXXXXXXXX with your actual Google AdSense Publisher ID) -->
+    <!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script> -->
+
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Chart.js CDN -->
@@ -12,497 +17,822 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .ad-banner-placeholder {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.4) 0%, rgba(15, 23, 42, 0.6) 100%);
+            border: 1px dashed rgba(100, 116, 139, 0.4);
+        }
+        @media print {
+            body * { visibility: hidden; }
+            #printableInvoice, #printableInvoice * { visibility: visible; }
+            #printableInvoice { position: absolute; left: 0; top: 0; width: 100%; }
+        }
     </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-emerald-500 selection:text-white">
 
-    <!-- Top Navigation / Brand Header -->
-    <header class="border-b border-slate-800/80 bg-slate-900/60 backdrop-blur sticky top-0 z-30">
-        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-            <div class="flex items-center space-x-3">
-                <span class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-400 flex items-center justify-center text-xl shadow-lg shadow-emerald-500/20">⚡</span>
+    <!-- Top Navigation Header -->
+    <header class="border-b border-slate-800/80 bg-slate-900/80 backdrop-blur sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTool('debt')">
+                <span class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-indigo-500 flex items-center justify-center text-xl shadow-lg shadow-emerald-500/20">⚡</span>
                 <div>
-                    <h1 class="font-extrabold text-base sm:text-lg tracking-tight text-white">DebtFreeEngine<span class="text-emerald-400">.io</span></h1>
-                    <p class="text-[11px] text-slate-400 font-medium">Free Snowball vs Avalanche Calculator</p>
+                    <h1 class="font-extrabold text-base sm:text-lg tracking-tight text-white flex items-center space-x-1">
+                        <span>OmniTool</span><span class="text-emerald-400">Hub</span>
+                    </h1>
+                    <p class="text-[11px] text-slate-400 font-medium">Free Financial, Invoicing & AI Suite</p>
                 </div>
             </div>
+
+            <!-- Global Currency Picker -->
             <div class="flex items-center space-x-3">
-                <a href="https://rakeshaurro.gumroad.com/l/zxgca" target="_blank" rel="noopener noreferrer" 
-                   class="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition-all shadow-md shadow-emerald-500/20 hover:scale-[1.02]">
-                    <span>Get Excel / Sheets Pro Version</span>
+                <div class="flex items-center space-x-1.5 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1">
+                    <span class="text-xs text-slate-400 font-medium hidden sm:inline">Currency:</span>
+                    <select id="globalCurrency" onchange="onCurrencyChange(this.value)" 
+                            class="bg-transparent text-xs font-bold text-emerald-400 focus:outline-none cursor-pointer">
+                        <option value="$" class="bg-slate-900 text-white" selected>$ USD</option>
+                        <option value="₹" class="bg-slate-900 text-white">₹ INR</option>
+                        <option value="£" class="bg-slate-900 text-white">£ GBP</option>
+                        <option value="€" class="bg-slate-900 text-white">€ EUR</option>
+                        <option value="A$" class="bg-slate-900 text-white">A$ AUD</option>
+                        <option value="C$" class="bg-slate-900 text-white">C$ CAD</option>
+                    </select>
+                </div>
+
+                <a href="https://rakeshaurro.gumroad.com" target="_blank" rel="noopener noreferrer" 
+                   class="hidden md:inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition-all shadow-md shadow-emerald-500/20 hover:scale-[1.02]">
+                    <span>Excel & Sheets Templates</span>
                     <span>→</span>
                 </a>
             </div>
         </div>
+
+        <!-- Tool Navigation Bar (Tabs) -->
+        <div class="border-t border-slate-800/60 bg-slate-950/60 overflow-x-auto scrollbar-none">
+            <div class="max-w-7xl mx-auto px-4 flex items-center space-x-2 py-2">
+                <button id="tab-debt" onclick="switchTool('debt')" 
+                        class="tool-tab flex items-center space-x-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all bg-emerald-500/15 border border-emerald-500/40 text-emerald-300">
+                    <span>❄️</span>
+                    <span>Debt Snowball & Avalanche</span>
+                </button>
+                <button id="tab-invoice" onclick="switchTool('invoice')" 
+                        class="tool-tab flex items-center space-x-2 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-900 transition-all">
+                    <span>🧾</span>
+                    <span>Invoice & Receipt Generator</span>
+                </button>
+                <button id="tab-sip" onclick="switchTool('sip')" 
+                        class="tool-tab flex items-center space-x-2 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-900 transition-all">
+                    <span>📈</span>
+                    <span>SIP & Compound Wealth</span>
+                </button>
+                <button id="tab-budget" onclick="switchTool('budget')" 
+                        class="tool-tab flex items-center space-x-2 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-900 transition-all">
+                    <span>📊</span>
+                    <span>50/30/20 Budget Allocator</span>
+                </button>
+                <button id="tab-prompts" onclick="switchTool('prompts')" 
+                        class="tool-tab flex items-center space-x-2 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-900 transition-all">
+                    <span>🤖</span>
+                    <span>AI Executive Prompt Vault</span>
+                </button>
+            </div>
+        </div>
     </header>
 
-    <!-- Hero Section -->
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-8 sm:py-12 space-y-8">
-        <div class="text-center max-w-2xl mx-auto space-y-3">
-            <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-emerald-950/60 border border-emerald-500/30 text-emerald-300 text-xs font-medium">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span>100% Free & Private — No login, zero data collected</span>
-            </div>
-            <h2 class="text-3xl sm:text-4xl font-black tracking-tight text-white">
-                Find Your Exact <span class="bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">Debt-Free Date</span>
-            </h2>
-            <p class="text-sm sm:text-base text-slate-400">
-                Compare the psychological momentum of <strong>Debt Snowball</strong> against the mathematical interest savings of <strong>Debt Avalanche</strong> in real-time.
-            </p>
+    <!-- Top Google AdSense Leaderboard Slot -->
+    <div class="max-w-7xl mx-auto px-4 mt-4 w-full">
+        <div class="ad-banner-placeholder rounded-xl p-3 text-center flex flex-col items-center justify-center min-h-[90px] text-xs text-slate-500 border border-slate-800">
+            <span class="text-[10px] uppercase font-bold tracking-wider text-slate-600 mb-1">Sponsored Advertisement</span>
+            <!-- Google AdSense Unit (Leaderboard 728x90 or Responsive) -->
+            <ins class="adsbygoogle"
+                 style="display:block"
+                 data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+                 data-ad-slot="1234567890"
+                 data-ad-format="auto"
+                 data-full-width-responsive="true"></ins>
+            <span class="text-[11px] text-slate-400">Google AdSense Space • Displaying Relevant Ads for Visitors</span>
         </div>
+    </div>
 
-        <!-- Strategy Selector & Extra Cash Bar -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-900/90 border border-slate-800 p-5 rounded-2xl shadow-xl">
-            <!-- Strategy Selector -->
-            <div class="space-y-2">
-                <label class="text-xs font-bold uppercase tracking-wider text-slate-400">Payoff Strategy</label>
-                <div class="grid grid-cols-2 gap-2 bg-slate-950 p-1 rounded-xl border border-slate-800">
-                    <button id="btnSnowball" onclick="setStrategy('snowball')" 
-                            class="py-2 px-3 rounded-lg text-xs font-bold transition-all bg-emerald-500 text-slate-950 shadow">
-                        Snowball (Fast Wins)
-                    </button>
-                    <button id="btnAvalanche" onclick="setStrategy('avalanche')" 
-                            class="py-2 px-3 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white">
-                        Avalanche (Save Interest)
-                    </button>
+    <!-- MAIN APP CONTENT -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 sm:py-8 space-y-8">
+
+        <!-- ================================================================= -->
+        <!-- TOOL 1: DEBT SNOWBALL & AVALANCHE CALCULATOR -->
+        <!-- ================================================================= -->
+        <section id="view-debt" class="tool-view space-y-6">
+            <div class="text-center max-w-2xl mx-auto space-y-2">
+                <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-emerald-950/60 border border-emerald-500/30 text-emerald-300 text-xs font-medium">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>100% Free & Private — Runs entirely in your browser</span>
                 </div>
+                <h2 class="text-2xl sm:text-3xl font-black text-white">
+                    Debt Snowball vs Avalanche <span class="text-emerald-400">Payoff Engine</span>
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-400">
+                    Compare the psychological momentum of <strong>Snowball</strong> with the interest savings of <strong>Avalanche</strong>.
+                </p>
             </div>
 
-            <!-- Currency Selector -->
-            <div class="space-y-2">
-                <label class="text-xs font-bold uppercase tracking-wider text-slate-400">Currency</label>
-                <select id="currencySelect" onchange="renderAll()" 
-                        class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-emerald-500">
-                    <option value="₹">₹ INR (Indian Rupee)</option>
-                    <option value="$" selected>$ USD (US Dollar)</option>
-                    <option value="£">£ GBP (British Pound)</option>
-                    <option value="€">€ EUR (Euro)</option>
-                    <option value="A$">A$ AUD (Australian Dollar)</option>
-                    <option value="C$">C$ CAD (Canadian Dollar)</option>
-                </select>
-            </div>
-
-            <!-- Extra Monthly Cash Accelerator -->
-            <div class="space-y-2">
-                <div class="flex justify-between items-center">
-                    <label class="text-xs font-bold uppercase tracking-wider text-slate-400">Extra Monthly Payment</label>
-                    <span id="extraAmountBadge" class="text-xs font-extrabold text-emerald-400">$200/mo</span>
-                </div>
-                <div class="flex items-center space-x-3">
-                    <input type="range" id="extraPaymentRange" min="0" max="2000" step="25" value="200" oninput="updateExtraPayment(this.value)" 
-                           class="w-full h-2 bg-slate-950 rounded-lg appearance-none cursor-pointer accent-emerald-500">
-                    <input type="number" id="extraPaymentInput" value="200" min="0" max="50000" step="25" oninput="updateExtraPayment(this.value)" 
-                           class="w-24 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs text-center font-bold text-slate-200 focus:outline-none focus:border-emerald-500">
-                </div>
-            </div>
-        </div>
-
-        <!-- KPI Metrics Ribbon -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="bg-slate-900/80 border border-slate-800/80 p-4 rounded-2xl relative overflow-hidden">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Balance</div>
-                <div id="kpiTotalDebt" class="text-2xl sm:text-3xl font-black text-white mt-1">$0</div>
-                <div class="text-[11px] text-slate-500 mt-0.5">Across all debts</div>
-                <div class="absolute -right-2 -bottom-2 w-12 h-12 bg-emerald-500/5 rounded-full pointer-events-none"></div>
-            </div>
-
-            <div class="bg-slate-900/80 border border-slate-800/80 p-4 rounded-2xl relative overflow-hidden">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Interest to Pay</div>
-                <div id="kpiTotalInterest" class="text-2xl sm:text-3xl font-black text-amber-400 mt-1">$0</div>
-                <div id="kpiInterestSaved" class="text-[11px] text-emerald-400 font-medium mt-0.5">Save $0 vs min payments</div>
-                <div class="absolute -right-2 -bottom-2 w-12 h-12 bg-amber-500/5 rounded-full pointer-events-none"></div>
-            </div>
-
-            <div class="bg-slate-900/80 border border-slate-800/80 p-4 rounded-2xl relative overflow-hidden">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Months to Freedom</div>
-                <div id="kpiMonths" class="text-2xl sm:text-3xl font-black text-emerald-400 mt-1">0 mos</div>
-                <div id="kpiMonthsSaved" class="text-[11px] text-slate-400 font-medium mt-0.5">0 months faster</div>
-                <div class="absolute -right-2 -bottom-2 w-12 h-12 bg-emerald-500/5 rounded-full pointer-events-none"></div>
-            </div>
-
-            <div class="bg-slate-900/80 border border-slate-800/80 p-4 rounded-2xl relative overflow-hidden">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Debt-Free Milestone</div>
-                <div id="kpiDebtFreeDate" class="text-2xl sm:text-3xl font-black text-teal-300 mt-1">—</div>
-                <div class="text-[11px] text-slate-500 mt-0.5">Exact projected date</div>
-                <div class="absolute -right-2 -bottom-2 w-12 h-12 bg-teal-500/5 rounded-full pointer-events-none"></div>
-            </div>
-        </div>
-
-        <!-- Main Layout: Debts List on Left, Chart on Right -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            <!-- Debt Input Manager (Left 6 cols) -->
-            <div class="lg:col-span-6 space-y-4">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <h3 class="font-extrabold text-lg text-white">Your Debts</h3>
-                        <p class="text-xs text-slate-400">Credit cards, auto loans, personal & student debt</p>
+            <!-- Controls -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-900/90 border border-slate-800 p-4 rounded-2xl">
+                <div class="space-y-1.5">
+                    <label class="text-xs font-bold uppercase tracking-wider text-slate-400">Payoff Strategy</label>
+                    <div class="grid grid-cols-2 gap-2 bg-slate-950 p-1 rounded-xl border border-slate-800">
+                        <button id="btnSnowball" onclick="setDebtStrategy('snowball')" 
+                                class="py-2 px-3 rounded-lg text-xs font-bold transition-all bg-emerald-500 text-slate-950 shadow">
+                            Snowball (Lowest Balance First)
+                        </button>
+                        <button id="btnAvalanche" onclick="setDebtStrategy('avalanche')" 
+                                class="py-2 px-3 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white">
+                            Avalanche (Highest APR First)
+                        </button>
                     </div>
-                    <button onclick="addDebtRow()" 
-                            class="px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500 hover:text-slate-950 text-xs font-bold transition-all flex items-center space-x-1">
-                        <span>+ Add Debt</span>
-                    </button>
                 </div>
 
-                <!-- Debts Container -->
-                <div id="debtsContainer" class="space-y-3">
-                    <!-- Dynamic debt cards inserted via JS -->
+                <div class="space-y-1.5">
+                    <div class="flex justify-between items-center">
+                        <label class="text-xs font-bold uppercase tracking-wider text-slate-400">Extra Monthly Payment</label>
+                        <span id="extraAmountBadge" class="text-xs font-extrabold text-emerald-400">$200/mo</span>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <input type="range" id="extraPaymentRange" min="0" max="2000" step="25" value="200" oninput="updateDebtExtraPayment(this.value)" 
+                               class="w-full h-2 bg-slate-950 rounded-lg appearance-none cursor-pointer accent-emerald-500">
+                        <input type="number" id="extraPaymentInput" value="200" min="0" max="50000" step="25" oninput="updateDebtExtraPayment(this.value)" 
+                               class="w-24 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1 text-xs text-center font-bold text-slate-200 focus:outline-none focus:border-emerald-500">
+                    </div>
                 </div>
             </div>
 
-            <!-- Visualization & Payoff Graph (Right 6 cols) -->
-            <div class="lg:col-span-6 space-y-4">
-                <div class="bg-slate-900/90 border border-slate-800 p-5 rounded-2xl shadow-xl flex flex-col justify-between">
-                    <div class="flex items-center justify-between mb-4">
+            <!-- KPI Ribbon -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-2xl">
+                    <div class="text-[11px] font-bold uppercase text-slate-400">Total Debt Balance</div>
+                    <div id="kpiTotalDebt" class="text-2xl font-black text-white mt-1">$0</div>
+                    <div class="text-[11px] text-slate-500">Combined balance</div>
+                </div>
+                <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-2xl">
+                    <div class="text-[11px] font-bold uppercase text-slate-400">Total Interest to Pay</div>
+                    <div id="kpiTotalInterest" class="text-2xl font-black text-amber-400 mt-1">$0</div>
+                    <div id="kpiInterestSaved" class="text-[11px] text-emerald-400 font-medium">Save $0 vs minimums</div>
+                </div>
+                <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-2xl">
+                    <div class="text-[11px] font-bold uppercase text-slate-400">Months to Freedom</div>
+                    <div id="kpiMonths" class="text-2xl font-black text-emerald-400 mt-1">0 mos</div>
+                    <div id="kpiMonthsSaved" class="text-[11px] text-slate-400 font-medium">0 months faster</div>
+                </div>
+                <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-2xl">
+                    <div class="text-[11px] font-bold uppercase text-slate-400">Debt-Free Milestone</div>
+                    <div id="kpiDebtFreeDate" class="text-2xl font-black text-teal-300 mt-1">—</div>
+                    <div class="text-[11px] text-slate-500">Target payoff date</div>
+                </div>
+            </div>
+
+            <!-- Debts & Graph Layout -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left: Debts Manager -->
+                <div class="lg:col-span-6 space-y-3">
+                    <div class="flex items-center justify-between">
                         <div>
-                            <h3 class="font-extrabold text-base text-white">Debt Payoff Timeline</h3>
-                            <p class="text-xs text-slate-400">Principal balance trajectory over time</p>
+                            <h3 class="font-extrabold text-base text-white">Active Debts</h3>
+                            <p class="text-xs text-slate-400">Credit cards, auto loans, mortgages & personal debt</p>
                         </div>
-                        <span id="chartMethodBadge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 uppercase">
-                            Snowball Method
-                        </span>
+                        <button onclick="addDebtRow()" 
+                                class="px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500 hover:text-slate-950 text-xs font-bold transition-all">
+                            + Add Debt
+                        </button>
                     </div>
-
-                    <!-- Canvas Chart -->
-                    <div class="h-64 sm:h-72 w-full relative">
-                        <canvas id="payoffChart"></canvas>
-                    </div>
-
-                    <!-- Payoff Order Sequence -->
-                    <div class="mt-6 border-t border-slate-800 pt-4">
-                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Elimination Priority Order</h4>
-                        <div id="eliminationOrder" class="flex flex-wrap gap-2 text-xs">
-                            <!-- Injected by JS -->
-                        </div>
-                    </div>
+                    <div id="debtsContainer" class="space-y-2.5"></div>
                 </div>
 
-                <!-- Pro Callout Box (Gumroad Funnel) -->
-                <div class="bg-gradient-to-br from-emerald-950/60 via-slate-900 to-slate-900 border border-emerald-500/30 p-5 rounded-2xl relative overflow-hidden shadow-xl">
-                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                        <div class="space-y-1">
-                            <div class="inline-flex items-center space-x-1 text-[11px] font-extrabold text-emerald-400 uppercase tracking-wider">
-                                <span>⭐ Need 100% Offline Tracking?</span>
-                            </div>
-                            <h4 class="font-extrabold text-base text-white">Smart Wealth & Debt Snowball Planner (Excel + Sheets)</h4>
-                            <p class="text-xs text-slate-400 leading-relaxed max-w-md">
-                                Own the full command dashboard with 50/30/20 budget planner, sinking funds, and net worth engine. Pay once, use forever.
-                            </p>
+                <!-- Right: Chart & Sequence -->
+                <div class="lg:col-span-6 space-y-4">
+                    <div class="bg-slate-900/90 border border-slate-800 p-5 rounded-2xl flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-3">
+                            <h4 class="font-bold text-sm text-white">Payoff Trajectory</h4>
+                            <span id="chartMethodBadge" class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 uppercase">
+                                Snowball Method
+                            </span>
+                        </div>
+                        <div class="h-60 w-full relative">
+                            <canvas id="payoffChart"></canvas>
+                        </div>
+                        <div class="mt-4 border-t border-slate-800 pt-3">
+                            <h5 class="text-[11px] font-bold uppercase text-slate-400 mb-1.5">Elimination Order Priority</h5>
+                            <div id="eliminationOrder" class="flex flex-wrap gap-1.5 text-xs"></div>
+                        </div>
+                    </div>
+
+                    <!-- Pro Upsell Banner -->
+                    <div class="bg-gradient-to-r from-emerald-950/60 to-slate-900 border border-emerald-500/30 p-4 rounded-2xl flex items-center justify-between">
+                        <div class="text-xs space-y-0.5">
+                            <div class="font-extrabold text-white">Need an offline Excel or Google Sheets workbook?</div>
+                            <div class="text-slate-400 text-[11px]">Download our automated Smart Wealth & Debt Snowball Planner.</div>
                         </div>
                         <a href="https://rakeshaurro.gumroad.com/l/zxgca" target="_blank" rel="noopener noreferrer" 
-                           class="whitespace-nowrap px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs transition-all shadow-lg shadow-emerald-500/20 hover:scale-105">
+                           class="px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-black hover:bg-emerald-400 transition-all shrink-0">
                             Download ($0.99+) →
                         </a>
                     </div>
                 </div>
             </div>
-        </div>
+        </section>
 
-        <!-- Strategy FAQ & Explanations (SEO Organic Content) -->
-        <section class="mt-12 border-t border-slate-800/80 pt-10 grid grid-cols-1 md:grid-cols-2 gap-6 text-sm">
-            <div class="bg-slate-900/40 border border-slate-800/60 p-5 rounded-2xl space-y-2">
-                <h4 class="font-extrabold text-white text-base flex items-center space-x-2">
-                    <span>❄️ Debt Snowball Method</span>
-                </h4>
-                <p class="text-slate-400 text-xs leading-relaxed">
-                    Popularized by Dave Ramsey. You list debts from smallest balance to largest balance, paying minimums on everything except the smallest. When the first debt is eliminated, you roll its entire payment into the next smallest. The rapid psychological momentum of early wins keeps you motivated until the end.
+        <!-- ================================================================= -->
+        <!-- TOOL 2: INSTANT PROFESSIONAL INVOICE GENERATOR -->
+        <!-- ================================================================= -->
+        <section id="view-invoice" class="tool-view hidden space-y-6">
+            <div class="text-center max-w-2xl mx-auto space-y-2">
+                <h2 class="text-2xl sm:text-3xl font-black text-white">
+                    Instant Freelancer <span class="text-indigo-400">Invoice Generator</span>
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-400">
+                    Create clean, print-ready invoices in seconds. Zero sign-up required. Download as PDF with 1-click.
                 </p>
             </div>
 
-            <div class="bg-slate-900/40 border border-slate-800/60 p-5 rounded-2xl space-y-2">
-                <h4 class="font-extrabold text-white text-base flex items-center space-x-2">
-                    <span>🏔️ Debt Avalanche Method</span>
-                </h4>
-                <p class="text-slate-400 text-xs leading-relaxed">
-                    The mathematically optimal strategy. You list debts from highest interest rate (APR) to lowest interest rate. By aggressively eliminating predatory high-interest credit cards first, you save the maximum amount of money in total interest fees and often finish months earlier.
-                </p>
+            <!-- Invoice Work Area -->
+            <div class="bg-white text-slate-900 p-6 sm:p-10 rounded-2xl shadow-2xl max-w-4xl mx-auto" id="printableInvoice">
+                <!-- Header -->
+                <div class="flex flex-col sm:flex-row justify-between items-start gap-4 border-b border-slate-200 pb-6">
+                    <div>
+                        <input type="text" id="invMyBusiness" value="Your Business or Studio" 
+                               class="text-2xl font-black text-slate-900 border-b border-transparent hover:border-slate-300 focus:border-indigo-600 focus:outline-none w-full">
+                        <input type="text" id="invMyEmail" value="billing@yourdomain.com | +1 (555) 000-1234" 
+                               class="text-xs text-slate-500 border-b border-transparent hover:border-slate-300 focus:border-indigo-600 focus:outline-none w-full mt-1">
+                    </div>
+                    <div class="text-left sm:text-right">
+                        <div class="text-3xl font-black tracking-tight text-indigo-700">INVOICE</div>
+                        <div class="flex items-center sm:justify-end space-x-2 mt-2 text-xs">
+                            <span class="font-bold text-slate-500">Invoice #:</span>
+                            <input type="text" id="invNumber" value="INV-2026-001" 
+                                   class="font-extrabold text-slate-800 text-xs border-b border-slate-300 focus:border-indigo-600 focus:outline-none w-28 text-left sm:text-right">
+                        </div>
+                        <div class="flex items-center sm:justify-end space-x-2 mt-1 text-xs">
+                            <span class="text-slate-500">Date:</span>
+                            <input type="date" id="invDate" class="text-xs text-slate-700 border-b border-slate-300 focus:outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Billed To -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 my-6 text-xs">
+                    <div>
+                        <div class="font-extrabold uppercase text-slate-400 tracking-wider mb-1">Billed To:</div>
+                        <input type="text" id="invClientName" value="Client Company Name / Person" 
+                               class="font-bold text-sm text-slate-800 w-full border-b border-slate-200 focus:border-indigo-600 focus:outline-none">
+                        <input type="text" id="invClientEmail" value="accounts@clientcompany.com" 
+                               class="text-xs text-slate-500 w-full mt-1 border-b border-slate-200 focus:border-indigo-600 focus:outline-none">
+                    </div>
+                    <div>
+                        <div class="font-extrabold uppercase text-slate-400 tracking-wider mb-1">Payment Instructions:</div>
+                        <input type="text" id="invPayDetails" value="UPI ID: yourname@upi / Bank Transfer: Acc #4930129384" 
+                               class="text-xs text-slate-600 w-full border-b border-slate-200 focus:border-indigo-600 focus:outline-none">
+                        <div class="text-[11px] text-slate-400 mt-1">Payment terms: Net 14 Days from invoice date.</div>
+                    </div>
+                </div>
+
+                <!-- Line Items Table -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead>
+                            <tr class="border-b-2 border-slate-900 text-slate-700">
+                                <th class="py-2 w-1/2">Description</th>
+                                <th class="py-2 text-center w-20">Qty/Hours</th>
+                                <th class="py-2 text-right w-28">Rate</th>
+                                <th class="py-2 text-right w-28">Amount</th>
+                                <th class="py-2 text-center w-10 print:hidden"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="invoiceItemsBody">
+                            <!-- Items injected by JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <button onclick="addInvoiceItem()" class="mt-3 text-xs font-bold text-indigo-600 hover:text-indigo-800 print:hidden flex items-center space-x-1">
+                    <span>+ Add Line Item</span>
+                </button>
+
+                <!-- Calculations Footer -->
+                <div class="flex justify-end mt-6 border-t border-slate-200 pt-4">
+                    <div class="w-64 space-y-2 text-xs">
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Subtotal:</span>
+                            <span id="invSubtotal" class="font-bold text-slate-800">$0.00</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-500">Tax / GST (%):</span>
+                            <input type="number" id="invTaxRate" value="18" oninput="calculateInvoiceTotal()" 
+                                   class="w-12 text-center border border-slate-300 rounded px-1 text-xs">
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Tax Amount:</span>
+                            <span id="invTaxAmount" class="font-medium text-slate-700">$0.00</span>
+                        </div>
+                        <div class="flex justify-between text-base font-black border-t-2 border-slate-900 pt-2 text-slate-950">
+                            <span>TOTAL DUE:</span>
+                            <span id="invGrandTotal">$0.00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Print / PDF Action Bar -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4 print:hidden">
+                <button onclick="window.print()" 
+                        class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs shadow-lg shadow-indigo-600/20 transition-all flex items-center space-x-2">
+                    <span>🖨️ Print / Save as PDF</span>
+                </button>
+                <a href="https://rakeshaurro.gumroad.com/l/nemzip" target="_blank" rel="noopener noreferrer" 
+                   class="px-5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 hover:text-white text-xs font-semibold transition-all">
+                    <span>Need Full Client CRM + Automated Excel Workbook? ($14) →</span>
+                </a>
             </div>
         </section>
+
+        <!-- ================================================================= -->
+        <!-- TOOL 3: SIP & COMPOUND WEALTH GROWTH SIMULATOR -->
+        <!-- ================================================================= -->
+        <section id="view-sip" class="tool-view hidden space-y-6">
+            <div class="text-center max-w-2xl mx-auto space-y-2">
+                <h2 class="text-2xl sm:text-3xl font-black text-white">
+                    SIP & Compound Interest <span class="text-teal-400">Wealth Simulator</span>
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-400">
+                    See how regular monthly investments turn into massive exponential wealth through compound interest.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 bg-slate-900/90 border border-slate-800 p-6 rounded-2xl">
+                <!-- Inputs (Left 5 cols) -->
+                <div class="lg:col-span-5 space-y-5">
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-xs font-bold">
+                            <span class="text-slate-400">Monthly Investment</span>
+                            <span id="sipMonthlyLabel" class="text-teal-400 font-extrabold">$500/mo</span>
+                        </div>
+                        <input type="range" id="sipMonthlyRange" min="50" max="5000" step="50" value="500" oninput="calculateSIP()" 
+                               class="w-full h-2 bg-slate-950 rounded-lg appearance-none cursor-pointer accent-teal-400">
+                    </div>
+
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-xs font-bold">
+                            <span class="text-slate-400">Expected Annual Return Rate</span>
+                            <span id="sipReturnLabel" class="text-teal-400 font-extrabold">12.0%</span>
+                        </div>
+                        <input type="range" id="sipReturnRange" min="4" max="25" step="0.5" value="12" oninput="calculateSIP()" 
+                               class="w-full h-2 bg-slate-950 rounded-lg appearance-none cursor-pointer accent-teal-400">
+                    </div>
+
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-xs font-bold">
+                            <span class="text-slate-400">Time Horizon (Years)</span>
+                            <span id="sipYearsLabel" class="text-teal-400 font-extrabold">15 Years</span>
+                        </div>
+                        <input type="range" id="sipYearsRange" min="1" max="40" step="1" value="15" oninput="calculateSIP()" 
+                               class="w-full h-2 bg-slate-950 rounded-lg appearance-none cursor-pointer accent-teal-400">
+                    </div>
+
+                    <!-- Summary Output Cards -->
+                    <div class="border-t border-slate-800 pt-4 space-y-3">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-slate-400">Total Amount Invested:</span>
+                            <span id="sipTotalInvested" class="font-bold text-white">$0</span>
+                        </div>
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-slate-400">Estimated Returns (Wealth Gained):</span>
+                            <span id="sipWealthGained" class="font-bold text-emerald-400">$0</span>
+                        </div>
+                        <div class="flex justify-between items-center text-sm font-extrabold border-t border-slate-800/80 pt-2 text-white">
+                            <span>Projected Maturity Value:</span>
+                            <span id="sipMaturityValue" class="text-xl font-black text-teal-300">$0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visual Chart (Right 7 cols) -->
+                <div class="lg:col-span-7 flex flex-col justify-center space-y-3">
+                    <h4 class="text-xs font-bold uppercase text-slate-400">Wealth Accumulation Trajectory</h4>
+                    <div class="h-64 w-full relative">
+                        <canvas id="sipChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- TOOL 4: 50/30/20 BUDGET ALLOCATOR -->
+        <!-- ================================================================= -->
+        <section id="view-budget" class="tool-view hidden space-y-6">
+            <div class="text-center max-w-2xl mx-auto space-y-2">
+                <h2 class="text-2xl sm:text-3xl font-black text-white">
+                    50/30/20 <span class="text-amber-400">Smart Budget Planner</span>
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-400">
+                    The golden rule of personal finance: 50% for Needs, 30% for Wants, and 20% for Debt & Savings.
+                </p>
+            </div>
+
+            <div class="max-w-3xl mx-auto bg-slate-900/90 border border-slate-800 p-6 sm:p-8 rounded-2xl space-y-6">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Your Monthly Take-Home Income</label>
+                    <div class="relative">
+                        <span id="budgetCurrPrefix" class="absolute left-4 top-3 text-lg font-bold text-slate-500">$</span>
+                        <input type="number" id="budgetIncomeInput" value="4500" oninput="calculateBudget()" 
+                               class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-3 text-lg font-extrabold text-white focus:outline-none focus:border-amber-400">
+                    </div>
+                </div>
+
+                <!-- 3 Pillars Breakdown -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-slate-950 p-4 rounded-xl border-l-4 border-emerald-500 space-y-1">
+                        <div class="text-[11px] font-bold uppercase text-emerald-400">50% Needs & Living</div>
+                        <div id="budgetNeedsVal" class="text-2xl font-black text-white">$2,250</div>
+                        <p class="text-[11px] text-slate-500">Rent, groceries, utilities, loan minimums, insurance.</p>
+                    </div>
+
+                    <div class="bg-slate-950 p-4 rounded-xl border-l-4 border-amber-500 space-y-1">
+                        <div class="text-[11px] font-bold uppercase text-amber-400">30% Wants & Lifestyle</div>
+                        <div id="budgetWantsVal" class="text-2xl font-black text-white">$1,350</div>
+                        <p class="text-[11px] text-slate-500">Dining out, entertainment, shopping, hobbies, travel.</p>
+                    </div>
+
+                    <div class="bg-slate-950 p-4 rounded-xl border-l-4 border-indigo-500 space-y-1">
+                        <div class="text-[11px] font-bold uppercase text-indigo-400">20% Savings & Debt Payoff</div>
+                        <div id="budgetSavingsVal" class="text-2xl font-black text-white">$900</div>
+                        <p class="text-[11px] text-slate-500">Emergency fund, extra debt payments, retirement investments.</p>
+                    </div>
+                </div>
+
+                <!-- Weekly Safe Spending Guide -->
+                <div class="bg-slate-950/80 p-4 rounded-xl border border-slate-800/80 flex items-center justify-between text-xs">
+                    <span class="text-slate-400">Safe Weekly Lifestyle Spending Cap:</span>
+                    <span id="budgetWeeklyCap" class="font-extrabold text-amber-300 text-sm">$337.50 / week</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- TOOL 5: AI EXECUTIVE PROMPT VAULT (SWIPE FILE) -->
+        <!-- ================================================================= -->
+        <section id="view-prompts" class="tool-view hidden space-y-6">
+            <div class="text-center max-w-2xl mx-auto space-y-2">
+                <h2 class="text-2xl sm:text-3xl font-black text-white">
+                    Executive <span class="text-violet-400">AI Prompt Vault</span>
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-400">
+                    High-converting, C-R-C-O structured AI prompts for sales, cold outreach, SEO, and offer design.
+                </p>
+            </div>
+
+            <!-- Search & Filter Controls -->
+            <div class="max-w-3xl mx-auto space-y-3">
+                <div class="relative">
+                    <input type="text" id="promptSearchInput" placeholder="Search prompts by keyword (e.g., cold email, landing page, SEO, pricing)..." 
+                           oninput="filterPrompts(this.value)" 
+                           class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-500">
+                    <span class="absolute right-4 top-3 text-slate-500 text-sm">🔍</span>
+                </div>
+                <div class="flex flex-wrap gap-2 text-xs">
+                    <button onclick="filterPromptsCategory('all')" class="cat-pill px-3 py-1 rounded-lg bg-violet-600 text-white font-bold">All</button>
+                    <button onclick="filterPromptsCategory('copy')" class="cat-pill px-3 py-1 rounded-lg bg-slate-900 text-slate-400 hover:text-white font-medium">Copywriting</button>
+                    <button onclick="filterPromptsCategory('email')" class="cat-pill px-3 py-1 rounded-lg bg-slate-900 text-slate-400 hover:text-white font-medium">Cold Outreach</button>
+                    <button onclick="filterPromptsCategory('social')" class="cat-pill px-3 py-1 rounded-lg bg-slate-900 text-slate-400 hover:text-white font-medium">Social Media</button>
+                    <button onclick="filterPromptsCategory('seo')" class="cat-pill px-3 py-1 rounded-lg bg-slate-900 text-slate-400 hover:text-white font-medium">SEO & Articles</button>
+                    <button onclick="filterPromptsCategory('sales')" class="cat-pill px-3 py-1 rounded-lg bg-slate-900 text-slate-400 hover:text-white font-medium">Sales & Offer</button>
+                </div>
+            </div>
+
+            <!-- Prompts Grid -->
+            <div id="promptsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-5xl mx-auto">
+                <!-- Injected via JS -->
+            </div>
+
+            <div class="text-center pt-4">
+                <a href="https://rakeshaurro.gumroad.com/l/zgwlqs" target="_blank" rel="noopener noreferrer" 
+                   class="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold transition-all shadow-lg shadow-violet-600/20">
+                    <span>Unlock Full 500+ Prompt Vault Offline Tool ($9.00)</span>
+                    <span>→</span>
+                </a>
+            </div>
+        </section>
+
+        <!-- Mid-Content Google AdSense Slot -->
+        <div class="w-full mt-8">
+            <div class="ad-banner-placeholder rounded-xl p-3 text-center flex flex-col items-center justify-center min-h-[90px] text-xs text-slate-500 border border-slate-800">
+                <span class="text-[10px] uppercase font-bold tracking-wider text-slate-600 mb-1">Advertisement</span>
+                <ins class="adsbygoogle"
+                     style="display:block"
+                     data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+                     data-ad-slot="9876543210"
+                     data-ad-format="auto"
+                     data-full-width-responsive="true"></ins>
+                <span class="text-[11px] text-slate-400">Google AdSense Mid-Page Responsive Placement</span>
+            </div>
+        </div>
+
     </main>
 
-    <!-- Footer -->
-    <footer class="border-t border-slate-800/80 py-8 text-center text-xs text-slate-500">
-        <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <p>© 2026 DebtFreeEngine.io • Built for financial independence.</p>
-            <div class="flex items-center space-x-4">
-                <a href="https://rakeshaurro.gumroad.com/l/zxgca" class="hover:text-emerald-400 transition-colors">Excel Planner</a>
-                <a href="https://rakeshaurro.gumroad.com/l/nemzip" class="hover:text-emerald-400 transition-colors">Freelancer OS</a>
-                <a href="https://rakeshaurro.gumroad.com/l/zgwlqs" class="hover:text-emerald-400 transition-colors">AI Prompt Vault</a>
+    <!-- Footer & Google AdSense Mandatory Compliance Links -->
+    <footer class="border-t border-slate-800/80 py-8 text-center text-xs text-slate-500 mt-12 bg-slate-950">
+        <div class="max-w-6xl mx-auto px-4 space-y-4">
+            <div class="flex flex-wrap items-center justify-center gap-6 text-slate-400">
+                <button onclick="openModal('privacyModal')" class="hover:text-emerald-400 transition-colors">Privacy Policy</button>
+                <button onclick="openModal('termsModal')" class="hover:text-emerald-400 transition-colors">Terms of Service</button>
+                <button onclick="openModal('disclaimerModal')" class="hover:text-emerald-400 transition-colors">Financial Disclaimer</button>
+                <a href="https://rakeshaurro.gumroad.com" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition-colors">Storefront</a>
             </div>
+            <p>© 2026 OmniToolHub. Built for solopreneurs, creators, and everyday planners.</p>
         </div>
     </footer>
 
-    <!-- Core Interactive Logic Script -->
+    <!-- ================================================================= -->
+    <!-- COMPLIANCE MODALS (Required for Google AdSense Approval) -->
+    <!-- ================================================================= -->
+    <div id="privacyModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl max-w-xl w-full max-h-[80vh] overflow-y-auto text-xs space-y-3 text-slate-300">
+            <div class="flex justify-between items-center text-base font-bold text-white border-b border-slate-800 pb-2">
+                <span>Privacy Policy</span>
+                <button onclick="closeModal('privacyModal')" class="text-slate-400 hover:text-white">✕</button>
+            </div>
+            <p>At OmniToolHub, accessible from our website, one of our main priorities is the privacy of our visitors. This Privacy Policy document outlines the types of information collected and how it is used.</p>
+            <h4 class="font-bold text-white">Log Files & Cookies</h4>
+            <p>OmniToolHub follows a standard procedure of using log files and cookies. Google, as a third-party vendor, uses cookies to serve ads on our site. Google's use of advertising cookies enables it and its partners to serve ads to our users based on their visit to our site and other sites on the Internet.</p>
+            <h4 class="font-bold text-white">Third Party Privacy Policies</h4>
+            <p>OmniToolHub's Privacy Policy does not apply to other advertisers or websites. Users may opt out of personalized advertising by visiting Google Ad Settings (www.google.com/settings/ads).</p>
+            <h4 class="font-bold text-white">Local Execution</h4>
+            <p>All calculations (including debts, invoices, budget figures) are processed strictly client-side inside your browser. No personal financial data is stored on external servers.</p>
+        </div>
+    </div>
+
+    <div id="termsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl max-w-xl w-full max-h-[80vh] overflow-y-auto text-xs space-y-3 text-slate-300">
+            <div class="flex justify-between items-center text-base font-bold text-white border-b border-slate-800 pb-2">
+                <span>Terms of Service</span>
+                <button onclick="closeModal('termsModal')" class="text-slate-400 hover:text-white">✕</button>
+            </div>
+            <p>By accessing and using OmniToolHub, you agree to be bound by these terms. The utilities provided are free tools designed for estimation and organization purposes.</p>
+            <p>You may use the invoice generator, calculators, and prompts for personal and commercial business purposes freely.</p>
+        </div>
+    </div>
+
+    <div id="disclaimerModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl max-w-xl w-full max-h-[80vh] overflow-y-auto text-xs space-y-3 text-slate-300">
+            <div class="flex justify-between items-center text-base font-bold text-white border-b border-slate-800 pb-2">
+                <span>Financial Disclaimer</span>
+                <button onclick="closeModal('disclaimerModal')" class="text-slate-400 hover:text-white">✕</button>
+            </div>
+            <p>The calculators and tools provided on OmniToolHub are for informational and educational purposes only. They do not constitute financial, investment, legal, or tax advice.</p>
+            <p>Calculations are mathematical approximations based on user inputs. Please consult a licensed certified financial planner or CPA for specific financial decisions.</p>
+        </div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- APPLICATION LOGIC & DATA SCRIPT -->
+    <!-- ================================================================= -->
     <script>
-        let currentStrategy = 'snowball';
-        let debts = [
+        let currentCurrency = '$';
+
+        // Tool Switching Router
+        function switchTool(toolId) {
+            document.querySelectorAll('.tool-view').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tool-tab').forEach(el => {
+                el.className = "tool-tab flex items-center space-x-2 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white hover:bg-slate-900 transition-all";
+            });
+
+            const activeView = document.getElementById(`view-${toolId}`);
+            const activeTab = document.getElementById(`tab-${toolId}`);
+            if (activeView) activeView.classList.remove('hidden');
+            if (activeTab) {
+                activeTab.className = "tool-tab flex items-center space-x-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all bg-emerald-500/15 border border-emerald-500/40 text-emerald-300";
+            }
+
+            if (toolId === 'debt') renderDebtAll();
+            if (toolId === 'sip') calculateSIP();
+            if (toolId === 'budget') calculateBudget();
+            if (toolId === 'invoice') calculateInvoiceTotal();
+        }
+
+        function onCurrencyChange(val) {
+            currentCurrency = val;
+            document.getElementById('budgetCurrPrefix').innerText = val;
+            renderDebtAll();
+            calculateSIP();
+            calculateBudget();
+            calculateInvoiceTotal();
+        }
+
+        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        // =====================================================================
+        // 1. DEBT CALCULATOR LOGIC
+        // =====================================================================
+        let debtStrategy = 'snowball';
+        let debtList = [
             { id: 1, name: "Credit Card Alpha", balance: 1800, rate: 22.9, minPay: 60 },
             { id: 2, name: "Auto Loan", balance: 8500, rate: 6.8, minPay: 210 },
             { id: 3, name: "Medical Bill", balance: 650, rate: 0.0, minPay: 50 },
             { id: 4, name: "Student Loan", balance: 14000, rate: 5.2, minPay: 160 }
         ];
-        let extraMonthlyPayment = 200;
-        let chartInstance = null;
+        let debtExtraPayment = 200;
+        let debtChartInstance = null;
 
-        function setStrategy(strategy) {
-            currentStrategy = strategy;
-            const btnSnowball = document.getElementById('btnSnowball');
-            const btnAvalanche = document.getElementById('btnAvalanche');
+        function setDebtStrategy(strategy) {
+            debtStrategy = strategy;
+            const btnSnow = document.getElementById('btnSnowball');
+            const btnAval = document.getElementById('btnAvalanche');
             const badge = document.getElementById('chartMethodBadge');
 
             if (strategy === 'snowball') {
-                btnSnowball.className = "py-2 px-3 rounded-lg text-xs font-bold transition-all bg-emerald-500 text-slate-950 shadow";
-                btnAvalanche.className = "py-2 px-3 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white";
+                btnSnow.className = "py-2 px-3 rounded-lg text-xs font-bold transition-all bg-emerald-500 text-slate-950 shadow";
+                btnAval.className = "py-2 px-3 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white";
                 badge.innerText = "Snowball (Lowest Balance First)";
             } else {
-                btnAvalanche.className = "py-2 px-3 rounded-lg text-xs font-bold transition-all bg-emerald-500 text-slate-950 shadow";
-                btnSnowball.className = "py-2 px-3 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white";
+                btnAval.className = "py-2 px-3 rounded-lg text-xs font-bold transition-all bg-emerald-500 text-slate-950 shadow";
+                btnSnow.className = "py-2 px-3 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white";
                 badge.innerText = "Avalanche (Highest APR First)";
             }
-            renderAll();
+            renderDebtAll();
         }
 
-        function updateExtraPayment(val) {
+        function updateDebtExtraPayment(val) {
             val = Math.max(0, parseFloat(val) || 0);
-            extraMonthlyPayment = val;
-            const curr = document.getElementById('currencySelect').value;
+            debtExtraPayment = val;
             document.getElementById('extraPaymentRange').value = val;
             document.getElementById('extraPaymentInput').value = val;
-            document.getElementById('extraAmountBadge').innerText = `${curr}${val.toLocaleString()}/mo`;
-            renderAll();
+            document.getElementById('extraAmountBadge').innerText = `${currentCurrency}${val.toLocaleString()}/mo`;
+            renderDebtAll();
         }
 
         function addDebtRow() {
-            const nextId = debts.length ? Math.max(...debts.map(d => d.id)) + 1 : 1;
-            debts.push({
-                id: nextId,
-                name: `Debt #${nextId}`,
-                balance: 1000,
-                rate: 15.0,
-                minPay: 40
-            });
-            renderDebtsList();
-            renderAll();
+            const nextId = debtList.length ? Math.max(...debtList.map(d => d.id)) + 1 : 1;
+            debtList.push({ id: nextId, name: `Debt #${nextId}`, balance: 1000, rate: 15.0, minPay: 40 });
+            renderDebtRows();
+            renderDebtAll();
         }
 
-        function removeDebt(id) {
-            debts = debts.filter(d => d.id !== id);
-            renderDebtsList();
-            renderAll();
+        function removeDebtRow(id) {
+            debtList = debtList.filter(d => d.id !== id);
+            renderDebtRows();
+            renderDebtAll();
         }
 
-        function updateDebt(id, field, value) {
-            const d = debts.find(item => item.id === id);
+        function updateDebtField(id, field, value) {
+            const d = debtList.find(item => item.id === id);
             if (!d) return;
             if (field === 'name') d.name = value;
             else d[field] = parseFloat(value) || 0;
-            renderAll();
+            renderDebtAll();
         }
 
-        function renderDebtsList() {
+        function renderDebtRows() {
             const container = document.getElementById('debtsContainer');
-            const curr = document.getElementById('currencySelect').value;
-            container.innerHTML = debts.map(d => `
-                <div class="bg-slate-900/80 border border-slate-800 p-3.5 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 group hover:border-slate-700 transition-colors">
+            container.innerHTML = debtList.map(d => `
+                <div class="bg-slate-900/80 border border-slate-800 p-3 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 group hover:border-slate-700 transition-colors">
                     <div class="w-full sm:w-1/3">
-                        <input type="text" value="${d.name}" onchange="updateDebt(${d.id}, 'name', this.value)"
-                               class="bg-transparent font-bold text-sm text-slate-100 focus:outline-none focus:border-b focus:border-emerald-500 w-full">
-                        <div class="text-[11px] text-slate-500">APR: ${d.rate}% • Min: ${curr}${d.minPay}</div>
+                        <input type="text" value="${d.name}" onchange="updateDebtField(${d.id}, 'name', this.value)"
+                               class="bg-transparent font-bold text-xs text-slate-100 focus:outline-none focus:border-b focus:border-emerald-500 w-full">
+                        <div class="text-[10px] text-slate-500">APR: ${d.rate}% • Min: ${currentCurrency}${d.minPay}</div>
                     </div>
                     <div class="grid grid-cols-3 gap-2 w-full sm:w-2/3">
                         <div>
-                            <label class="text-[10px] text-slate-400 block font-medium">Balance (${curr})</label>
-                            <input type="number" value="${d.balance}" oninput="updateDebt(${d.id}, 'balance', this.value)"
+                            <label class="text-[9px] text-slate-400 block font-medium">Balance (${currentCurrency})</label>
+                            <input type="number" value="${d.balance}" oninput="updateDebtField(${d.id}, 'balance', this.value)"
                                    class="bg-slate-950 border border-slate-800 rounded-lg px-2 py-1 text-xs text-slate-200 w-full focus:outline-none focus:border-emerald-500">
                         </div>
                         <div>
-                            <label class="text-[10px] text-slate-400 block font-medium">APR (%)</label>
-                            <input type="number" step="0.1" value="${d.rate}" oninput="updateDebt(${d.id}, 'rate', this.value)"
+                            <label class="text-[9px] text-slate-400 block font-medium">APR (%)</label>
+                            <input type="number" step="0.1" value="${d.rate}" oninput="updateDebtField(${d.id}, 'rate', this.value)"
                                    class="bg-slate-950 border border-slate-800 rounded-lg px-2 py-1 text-xs text-slate-200 w-full focus:outline-none focus:border-emerald-500">
                         </div>
                         <div class="flex items-center space-x-1.5">
                             <div class="flex-1">
-                                <label class="text-[10px] text-slate-400 block font-medium">Min Pay</label>
-                                <input type="number" value="${d.minPay}" oninput="updateDebt(${d.id}, 'minPay', this.value)"
+                                <label class="text-[9px] text-slate-400 block font-medium">Min Pay</label>
+                                <input type="number" value="${d.minPay}" oninput="updateDebtField(${d.id}, 'minPay', this.value)"
                                        class="bg-slate-950 border border-slate-800 rounded-lg px-2 py-1 text-xs text-slate-200 w-full focus:outline-none focus:border-emerald-500">
                             </div>
-                            <button onclick="removeDebt(${d.id})" title="Remove Debt"
-                                    class="text-slate-600 hover:text-red-400 p-1 text-sm mt-3.5 transition-colors">✕</button>
+                            <button onclick="removeDebtRow(${d.id})" title="Remove" class="text-slate-600 hover:text-red-400 p-1 text-xs mt-3">✕</button>
                         </div>
                     </div>
                 </div>
             `).join('');
         }
 
-        function simulatePayoff(strategy, extraPayment) {
-            let activeDebts = debts.map(d => ({
-                id: d.id,
-                name: d.name,
-                balance: d.balance,
-                monthlyRate: (d.rate / 100) / 12,
-                minPay: d.minPay,
-                paidOff: false
+        function simulatePayoffMath(strategy, extra) {
+            let active = debtList.map(d => ({
+                id: d.id, name: d.name, balance: d.balance,
+                monthlyRate: (d.rate / 100) / 12, minPay: d.minPay, paidOff: false
             }));
 
-            // Sort according to strategy
-            if (strategy === 'snowball') {
-                activeDebts.sort((a, b) => a.balance - b.balance);
-            } else {
-                activeDebts.sort((a, b) => (b.monthlyRate * 12) - (a.monthlyRate * 12));
-            }
+            if (strategy === 'snowball') active.sort((a, b) => a.balance - b.balance);
+            else active.sort((a, b) => (b.monthlyRate * 12) - (a.monthlyRate * 12));
 
-            let month = 0;
-            let totalInterest = 0;
-            let monthlySnapshots = [];
-            let freedPayment = 0;
-            const maxMonths = 360; // 30 year cap
+            let month = 0, totalInterest = 0, monthlySnapshots = [], freed = 0;
+            const maxM = 360;
 
-            while (activeDebts.some(d => d.balance > 0.01) && month < maxMonths) {
+            while (active.some(d => d.balance > 0.01) && month < maxM) {
                 month++;
-                let totalCurrentBalance = activeDebts.reduce((sum, d) => sum + Math.max(0, d.balance), 0);
-                monthlySnapshots.push({ month, totalBalance: Math.round(totalCurrentBalance) });
+                let tot = active.reduce((sum, d) => sum + Math.max(0, d.balance), 0);
+                monthlySnapshots.push({ month, balance: Math.round(tot) });
 
-                // Apply interest
-                for (let d of activeDebts) {
+                for (let d of active) {
                     if (d.balance > 0) {
-                        let interest = d.balance * d.monthlyRate;
-                        totalInterest += interest;
-                        d.balance += interest;
+                        let intr = d.balance * d.monthlyRate;
+                        totalInterest += intr;
+                        d.balance += intr;
                     }
                 }
 
-                // Pay minimums
-                let availableExtra = extraPayment + freedPayment;
-                for (let d of activeDebts) {
+                let avail = extra + freed;
+                for (let d of active) {
                     if (d.balance > 0) {
-                        let pay = Math.min(d.balance, d.minPay);
-                        d.balance -= pay;
+                        let p = Math.min(d.balance, d.minPay);
+                        d.balance -= p;
                         if (d.balance <= 0.01) {
                             d.balance = 0;
-                            if (!d.paidOff) {
-                                d.paidOff = true;
-                                freedPayment += d.minPay;
-                            }
+                            if (!d.paidOff) { d.paidOff = true; freed += d.minPay; }
                         }
                     }
                 }
 
-                // Apply extra snowball / avalanche payment to target
-                for (let d of activeDebts) {
+                for (let d of active) {
                     if (d.balance > 0) {
-                        let pay = Math.min(d.balance, availableExtra);
-                        d.balance -= pay;
-                        availableExtra -= pay;
+                        let p = Math.min(d.balance, avail);
+                        d.balance -= p;
+                        avail -= p;
                         if (d.balance <= 0.01) {
                             d.balance = 0;
-                            if (!d.paidOff) {
-                                d.paidOff = true;
-                                freedPayment += d.minPay;
-                            }
+                            if (!d.paidOff) { d.paidOff = true; freed += d.minPay; }
                         }
-                        if (availableExtra <= 0) break;
+                        if (avail <= 0) break;
                     }
                 }
             }
 
-            return {
-                months: month,
-                totalInterest: Math.round(totalInterest),
-                monthlySnapshots,
-                order: activeDebts.map(d => d.name)
-            };
+            return { months: month, totalInterest: Math.round(totalInterest), monthlySnapshots, order: active.map(d => d.name) };
         }
 
-        function renderAll() {
-            const curr = document.getElementById('currencySelect').value;
-            const totalBalance = debts.reduce((sum, d) => sum + (parseFloat(d.balance) || 0), 0);
-            document.getElementById('kpiTotalDebt').innerText = `${curr}${Math.round(totalBalance).toLocaleString()}`;
+        function renderDebtAll() {
+            const tot = debtList.reduce((sum, d) => sum + (parseFloat(d.balance) || 0), 0);
+            document.getElementById('kpiTotalDebt').innerText = `${currentCurrency}${Math.round(tot).toLocaleString()}`;
 
-            // Simulate accelerated plan
-            const plan = simulatePayoff(currentStrategy, extraMonthlyPayment);
-            // Simulate baseline plan (no extra payment)
-            const baseline = simulatePayoff(currentStrategy, 0);
+            const plan = simulatePayoffMath(debtStrategy, debtExtraPayment);
+            const baseline = simulatePayoffMath(debtStrategy, 0);
 
-            const interestSaved = Math.max(0, baseline.totalInterest - plan.totalInterest);
-            const monthsSaved = Math.max(0, baseline.months - plan.months);
+            const savedInt = Math.max(0, baseline.totalInterest - plan.totalInterest);
+            const savedMo = Math.max(0, baseline.months - plan.months);
 
-            document.getElementById('kpiTotalInterest').innerText = `${curr}${plan.totalInterest.toLocaleString()}`;
-            document.getElementById('kpiInterestSaved').innerText = `Save ${curr}${interestSaved.toLocaleString()} vs min payments`;
-
+            document.getElementById('kpiTotalInterest').innerText = `${currentCurrency}${plan.totalInterest.toLocaleString()}`;
+            document.getElementById('kpiInterestSaved').innerText = `Save ${currentCurrency}${savedInt.toLocaleString()} vs minimums`;
             document.getElementById('kpiMonths').innerText = `${plan.months} mos`;
-            document.getElementById('kpiMonthsSaved').innerText = `${monthsSaved} months faster`;
+            document.getElementById('kpiMonthsSaved').innerText = `${savedMo} months faster`;
 
-            // Milestone Date
-            const futureDate = new Date();
-            futureDate.setMonth(futureDate.getMonth() + plan.months);
-            const options = { year: 'numeric', month: 'short' };
-            document.getElementById('kpiDebtFreeDate').innerText = futureDate.toLocaleDateString(undefined, options);
+            const targetDate = new Date();
+            targetDate.setMonth(targetDate.getMonth() + plan.months);
+            document.getElementById('kpiDebtFreeDate').innerText = targetDate.toLocaleDateString(undefined, { year: 'numeric', month: 'short' });
 
-            // Elimination Order Badges
-            const orderContainer = document.getElementById('eliminationOrder');
-            orderContainer.innerHTML = plan.order.map((name, i) => `
-                <span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700/80 text-slate-300 font-semibold flex items-center space-x-1">
-                    <span class="text-emerald-400 font-black">#${i + 1}</span>
-                    <span>${name}</span>
+            const orderEl = document.getElementById('eliminationOrder');
+            orderEl.innerHTML = plan.order.map((name, i) => `
+                <span class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300 font-semibold text-[11px]">
+                    <span class="text-emerald-400 font-bold">#${i + 1}</span> ${name}
                 </span>
             `).join('');
 
-            // Update Chart
-            updateChart(plan.monthlySnapshots, baseline.monthlySnapshots);
+            updateDebtChart(plan.monthlySnapshots);
         }
 
-        function updateChart(planData, baselineData) {
+        function updateDebtChart(snapshots) {
             const ctx = document.getElementById('payoffChart').getContext('2d');
-            const labels = planData.filter((_, idx) => idx % Math.max(1, Math.floor(planData.length / 15)) === 0).map(d => `Mo ${d.month}`);
-            const dataPoints = planData.filter((_, idx) => idx % Math.max(1, Math.floor(planData.length / 15)) === 0).map(d => d.totalBalance);
+            const step = Math.max(1, Math.floor(snapshots.length / 15));
+            const filtered = snapshots.filter((_, idx) => idx % step === 0);
 
-            if (chartInstance) {
-                chartInstance.destroy();
-            }
-
-            chartInstance = new Chart(ctx, {
+            if (debtChartInstance) debtChartInstance.destroy();
+            debtChartInstance = new Chart(ctx, {
                 type: 'line',
                 data: {
-                    labels: labels,
+                    labels: filtered.map(d => `Mo ${d.month}`),
                     datasets: [{
-                        label: 'Remaining Debt Balance',
-                        data: dataPoints,
+                        data: filtered.map(d => d.balance),
                         borderColor: '#10b981',
-                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        backgroundColor: 'rgba(16, 185, 129, 0.12)',
                         fill: true,
                         tension: 0.35,
-                        borderWidth: 3,
-                        pointBackgroundColor: '#10b981',
-                        pointRadius: 3
+                        borderWidth: 2.5,
+                        pointRadius: 2
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            callbacks: {
-                                label: function(context) {
-                                    const curr = document.getElementById('currencySelect').value;
-                                    return `Balance: ${curr}${context.parsed.y.toLocaleString()}`;
-                                }
-                            }
-                        }
-                    },
+                    plugins: { legend: { display: false } },
                     scales: {
-                        x: {
-                            grid: { color: 'rgba(51, 65, 85, 0.3)' },
-                            ticks: { color: '#94a3b8', font: { size: 10 } }
-                        },
+                        x: { grid: { color: 'rgba(51, 65, 85, 0.3)' }, ticks: { color: '#94a3b8', font: { size: 9 } } },
                         y: {
                             grid: { color: 'rgba(51, 65, 85, 0.3)' },
                             ticks: {
-                                color: '#94a3b8',
-                                font: { size: 10 },
-                                callback: function(val) {
-                                    const curr = document.getElementById('currencySelect').value;
-                                    return curr + val.toLocaleString();
-                                }
+                                color: '#94a3b8', font: { size: 9 },
+                                callback: v => currentCurrency + v.toLocaleString()
                             }
                         }
                     }
@@ -510,9 +840,251 @@
             });
         }
 
-        // Initialize on page load
-        renderDebtsList();
-        renderAll();
+        // =====================================================================
+        // 2. INVOICE GENERATOR LOGIC
+        // =====================================================================
+        let invoiceItems = [
+            { desc: "Website Development & UI Implementation", qty: 1, rate: 850 },
+            { desc: "SEO Optimization & Performance Audit", qty: 1, rate: 300 }
+        ];
+
+        function renderInvoiceRows() {
+            const tbody = document.getElementById('invoiceItemsBody');
+            tbody.innerHTML = invoiceItems.map((item, idx) => `
+                <tr class="border-b border-slate-100">
+                    <td class="py-2.5">
+                        <input type="text" value="${item.desc}" oninput="updateInvoiceRow(${idx}, 'desc', this.value)" 
+                               class="w-full font-medium text-slate-800 border-b border-transparent hover:border-slate-300 focus:outline-none">
+                    </td>
+                    <td class="py-2.5 text-center">
+                        <input type="number" value="${item.qty}" min="1" oninput="updateInvoiceRow(${idx}, 'qty', this.value)" 
+                               class="w-14 text-center border border-slate-200 rounded px-1 text-slate-700">
+                    </td>
+                    <td class="py-2.5 text-right">
+                        <input type="number" value="${item.rate}" oninput="updateInvoiceRow(${idx}, 'rate', this.value)" 
+                               class="w-20 text-right border border-slate-200 rounded px-1 text-slate-700">
+                    </td>
+                    <td class="py-2.5 text-right font-bold text-slate-800">
+                        ${currentCurrency}${(item.qty * item.rate).toFixed(2)}
+                    </td>
+                    <td class="py-2.5 text-center print:hidden">
+                        <button onclick="removeInvoiceItem(${idx})" class="text-slate-400 hover:text-red-500 font-bold">✕</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function addInvoiceItem() {
+            invoiceItems.push({ desc: "Consulting / Professional Services", qty: 1, rate: 100 });
+            renderInvoiceRows();
+            calculateInvoiceTotal();
+        }
+
+        function removeInvoiceItem(idx) {
+            invoiceItems.splice(idx, 1);
+            renderInvoiceRows();
+            calculateInvoiceTotal();
+        }
+
+        function updateInvoiceRow(idx, field, val) {
+            if (field === 'desc') invoiceItems[idx].desc = val;
+            else invoiceItems[idx][field] = parseFloat(val) || 0;
+            renderInvoiceRows();
+            calculateInvoiceTotal();
+        }
+
+        function calculateInvoiceTotal() {
+            let subtotal = invoiceItems.reduce((acc, item) => acc + (item.qty * item.rate), 0);
+            let taxRate = parseFloat(document.getElementById('invTaxRate').value) || 0;
+            let taxAmt = subtotal * (taxRate / 100);
+            let grand = subtotal + taxAmt;
+
+            document.getElementById('invSubtotal').innerText = `${currentCurrency}${subtotal.toFixed(2)}`;
+            document.getElementById('invTaxAmount').innerText = `${currentCurrency}${taxAmt.toFixed(2)}`;
+            document.getElementById('invGrandTotal').innerText = `${currentCurrency}${grand.toFixed(2)}`;
+        }
+
+        // =====================================================================
+        // 3. SIP & COMPOUND WEALTH LOGIC
+        // =====================================================================
+        let sipChartInstance = null;
+
+        function calculateSIP() {
+            const p = parseFloat(document.getElementById('sipMonthlyRange').value);
+            const r = parseFloat(document.getElementById('sipReturnRange').value);
+            const y = parseFloat(document.getElementById('sipYearsRange').value);
+
+            document.getElementById('sipMonthlyLabel').innerText = `${currentCurrency}${p.toLocaleString()}/mo`;
+            document.getElementById('sipReturnLabel').innerText = `${r.toFixed(1)}%`;
+            document.getElementById('sipYearsLabel').innerText = `${y} Years`;
+
+            const i = (r / 100) / 12;
+            const n = y * 12;
+
+            // FV = P * [((1 + i)^n - 1) / i] * (1 + i)
+            const fv = p * ((Math.pow(1 + i, n) - 1) / i) * (1 + i);
+            const totalInvested = p * n;
+            const wealthGained = fv - totalInvested;
+
+            document.getElementById('sipTotalInvested').innerText = `${currentCurrency}${Math.round(totalInvested).toLocaleString()}`;
+            document.getElementById('sipWealthGained').innerText = `+${currentCurrency}${Math.round(wealthGained).toLocaleString()}`;
+            document.getElementById('sipMaturityValue').innerText = `${currentCurrency}${Math.round(fv).toLocaleString()}`;
+
+            // Build yearly trajectory
+            let yearlyInvested = [], yearlyMaturity = [], labels = [];
+            for (let yr = 1; yr <= y; yr++) {
+                labels.push(`Year ${yr}`);
+                let mo = yr * 12;
+                yearlyInvested.push(p * mo);
+                let val = p * ((Math.pow(1 + i, mo) - 1) / i) * (1 + i);
+                yearlyMaturity.push(Math.round(val));
+            }
+
+            const ctx = document.getElementById('sipChart').getContext('2d');
+            if (sipChartInstance) sipChartInstance.destroy();
+            sipChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        { label: 'Amount Invested', data: yearlyInvested, backgroundColor: '#334155' },
+                        { label: 'Total Wealth with Compound Returns', data: yearlyMaturity, backgroundColor: '#14b8a6' }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#94a3b8', font: { size: 10 } } } },
+                    scales: {
+                        x: { stacked: false, ticks: { color: '#94a3b8', font: { size: 9 } } },
+                        y: {
+                            stacked: false,
+                            ticks: {
+                                color: '#94a3b8', font: { size: 9 },
+                                callback: v => currentCurrency + (v >= 1000 ? (v / 1000).toFixed(0) + 'k' : v)
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // =====================================================================
+        // 4. 50/30/20 BUDGET LOGIC
+        // =====================================================================
+        function calculateBudget() {
+            const income = parseFloat(document.getElementById('budgetIncomeInput').value) || 0;
+            const needs = income * 0.50;
+            const wants = income * 0.30;
+            const savings = income * 0.20;
+            const weeklyWants = wants / 4.33;
+
+            document.getElementById('budgetNeedsVal').innerText = `${currentCurrency}${Math.round(needs).toLocaleString()}`;
+            document.getElementById('budgetWantsVal').innerText = `${currentCurrency}${Math.round(wants).toLocaleString()}`;
+            document.getElementById('budgetSavingsVal').innerText = `${currentCurrency}${Math.round(savings).toLocaleString()}`;
+            document.getElementById('budgetWeeklyCap').innerText = `${currentCurrency}${weeklyWants.toFixed(2)} / week`;
+        }
+
+        // =====================================================================
+        // 5. AI PROMPT VAULT LOGIC
+        // =====================================================================
+        const promptVault = [
+            {
+                category: 'copy',
+                title: 'Landing Page Hero Copy (PAS Formula)',
+                prompt: `[ROLE]: Elite conversion copywriter.\n[CONTEXT]: Selling [PRODUCT] to [TARGET AUDIENCE] with pain point [PAIN POINT].\n[TASK]: Write high-converting landing page hero copy using the PAS (Problem-Agitate-Solve) framework.\n[CONSTRAINTS]: 7th-grade reading level, no buzzwords, bold punchy bullets.`
+            },
+            {
+                category: 'email',
+                title: 'High-Converting Cold Outreach (38% Reply Rate)',
+                prompt: `[ROLE]: B2B Sales Development Representative.\n[CONTEXT]: Reaching out to [TITLE] at [COMPANY] regarding [SERVICE].\n[TASK]: Write an ultra-concise cold email under 80 words with a soft micro-ask (asking to share a 2-min video, not a 30-min call).`
+            },
+            {
+                category: 'social',
+                title: 'Viral Contrarian X/LinkedIn Hook Multiplier',
+                prompt: `[ROLE]: Viral ghostwriter for tech and business executives.\n[INPUT]: My topic is [TOPIC].\n[TASK]: Generate 10 contrarian hook variations that bust a common industry myth without clickbait.`
+            },
+            {
+                category: 'seo',
+                title: 'Programmatic SEO Long-Form Article Outline',
+                prompt: `[ROLE]: Senior SEO Strategist.\n[KEYWORD]: [TARGET KEYWORD] with search intent [INTENT].\n[TASK]: Create a semantic heading hierarchy (H1, H2, H3), FAQ schema questions, and actionable takeaways.`
+            },
+            {
+                category: 'sales',
+                title: 'Irresistible Offer Stack (Grand Slam Offer)',
+                prompt: `[ROLE]: Alex Hormozi style Offer Architect.\n[CONTEXT]: Niche is [NICHE], primary outcome is [DREAM OUTCOME].\n[TASK]: Build an irresistible Grand Slam Offer with bonuses, scarcity, urgency, and a risk-reversal guarantee.`
+            },
+            {
+                category: 'copy',
+                title: 'Feature-to-Emotional Payoff Multiplier',
+                prompt: `[ROLE]: Direct Response Copy Chief.\n[INPUT]: 3 features: [LIST FEATURES].\n[TASK]: Transform each feature into a 3-tier statement: Technical Feature -> Functional Benefit -> Deep Emotional/Financial Payoff.`
+            }
+        ];
+
+        let activePromptCategory = 'all';
+
+        function renderPrompts(list) {
+            const grid = document.getElementById('promptsGrid');
+            grid.innerHTML = list.map(item => `
+                <div class="bg-slate-900/90 border border-slate-800 p-4 rounded-xl flex flex-col justify-between space-y-3 hover:border-slate-700 transition-colors">
+                    <div>
+                        <div class="flex justify-between items-center mb-1.5">
+                            <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-violet-950 text-violet-300 border border-violet-800/50">${item.category}</span>
+                        </div>
+                        <h4 class="font-bold text-sm text-white">${item.title}</h4>
+                        <pre class="bg-slate-950 p-3 rounded-lg text-slate-300 text-[11px] whitespace-pre-wrap font-mono mt-2 border border-slate-800/80 max-h-36 overflow-y-auto">${item.prompt}</pre>
+                    </div>
+                    <button onclick="copyPromptText(this, \`${item.prompt.replace(/`/g, '\\`')}\`)" 
+                            class="w-full py-1.5 rounded-lg bg-slate-800 hover:bg-violet-600 text-slate-200 hover:text-white font-bold text-xs transition-colors flex items-center justify-center space-x-1.5">
+                        <span>📋 Copy Prompt</span>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function filterPrompts(keyword) {
+            keyword = keyword.toLowerCase();
+            let filtered = promptVault.filter(p => {
+                const matchCat = activePromptCategory === 'all' || p.category === activePromptCategory;
+                const matchText = p.title.toLowerCase().includes(keyword) || p.prompt.toLowerCase().includes(keyword);
+                return matchCat && matchText;
+            });
+            renderPrompts(filtered);
+        }
+
+        function filterPromptsCategory(cat) {
+            activePromptCategory = cat;
+            document.querySelectorAll('.cat-pill').forEach(btn => {
+                btn.className = "cat-pill px-3 py-1 rounded-lg bg-slate-900 text-slate-400 hover:text-white font-medium";
+            });
+            event.target.className = "cat-pill px-3 py-1 rounded-lg bg-violet-600 text-white font-bold";
+            filterPrompts(document.getElementById('promptSearchInput').value);
+        }
+
+        function copyPromptText(btn, text) {
+            navigator.clipboard.writeText(text).then(() => {
+                const orig = btn.innerHTML;
+                btn.innerHTML = "<span>✅ Copied to Clipboard!</span>";
+                btn.className = "w-full py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-xs flex items-center justify-center space-x-1.5";
+                setTimeout(() => {
+                    btn.innerHTML = orig;
+                    btn.className = "w-full py-1.5 rounded-lg bg-slate-800 hover:bg-violet-600 text-slate-200 hover:text-white font-bold text-xs transition-colors flex items-center justify-center space-x-1.5";
+                }, 2000);
+            });
+        }
+
+        // Initialize application on load
+        window.addEventListener('DOMContentLoaded', () => {
+            // Set today's date for invoice
+            document.getElementById('invDate').valueAsDate = new Date();
+            renderDebtRows();
+            renderDebtAll();
+            renderInvoiceRows();
+            calculateInvoiceTotal();
+            calculateSIP();
+            calculateBudget();
+            renderPrompts(promptVault);
+        });
     </script>
 </body>
 </html>
