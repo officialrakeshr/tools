@@ -10,6 +10,18 @@
     <meta name="google-adsense-account" content="ca-pub-9341845639756011">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9341845639756011" crossorigin="anonymous"></script>
 
+    <!-- Theme Initialization (Runs before render to prevent flash) -->
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('omnitools_theme');
+            if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        })();
+    </script>
+
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Chart.js CDN -->
@@ -20,45 +32,62 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-                        serif: ['Newsreader', 'Georgia', 'serif'],
-                    },
-                    colors: {
-                        canvas: '#0D0E12',
-                        surface: '#15171E',
-                        'surface-subtle': '#1B1E26',
-                        'surface-active': '#222631',
-                        border: 'rgba(255, 255, 255, 0.08)',
-                        'border-strong': 'rgba(255, 255, 255, 0.16)',
-                        ink: '#F4F5F7',
-                        'ink-muted': '#8E94A4',
-                        'ink-faint': '#5A6072',
-                        accent: '#2563EB',
-                        'accent-hover': '#1D4ED8',
-                        positive: '#10B981',
-                        warning: '#F59E0B'
-                    }
-                }
-            }
-        }
-    </script>
     <style>
-        body {
-            background-color: #0D0E12;
-            color: #F4F5F7;
-            font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+        :root {
+            --canvas: #F8F9FA;
+            --surface: #FFFFFF;
+            --surface-subtle: #F1F3F5;
+            --surface-active: #E9ECEF;
+            --border: rgba(0, 0, 0, 0.08);
+            --border-strong: rgba(0, 0, 0, 0.16);
+            --ink: #111827;
+            --ink-muted: #4B5563;
+            --ink-faint: #9CA3AF;
+            --accent: #2563EB;
+            --accent-hover: #1D4ED8;
+            --positive: #059669;
+            --warning: #D97706;
+            --chart-grid: rgba(0, 0, 0, 0.06);
+            --chart-tick: #6B7280;
+            --chart-bg: rgba(37, 99, 235, 0.06);
+            --ad-placeholder: #F3F4F6;
         }
+
+        html.dark {
+            --canvas: #0D0E12;
+            --surface: #15171E;
+            --surface-subtle: #1B1E26;
+            --surface-active: #222631;
+            --border: rgba(255, 255, 255, 0.08);
+            --border-strong: rgba(255, 255, 255, 0.16);
+            --ink: #F4F5F7;
+            --ink-muted: #8E94A4;
+            --ink-faint: #5A6072;
+            --accent: #3B82F6;
+            --accent-hover: #2563EB;
+            --positive: #10B981;
+            --warning: #F59E0B;
+            --chart-grid: rgba(255, 255, 255, 0.04);
+            --chart-tick: #5A6072;
+            --chart-bg: rgba(37, 99, 235, 0.08);
+            --ad-placeholder: #15171E;
+        }
+
+        body {
+            background-color: var(--canvas);
+            color: var(--ink);
+            font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
         .tabular-numbers {
             font-variant-numeric: tabular-nums;
         }
+
         input[type="range"] {
-            accent-color: #3B82F6;
+            accent-color: #2563EB;
         }
+
         @media print {
             body * { visibility: hidden !important; }
             #printableInvoice, #printableInvoice * { visibility: visible !important; }
@@ -74,15 +103,44 @@
             }
         }
     </style>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                        serif: ['Newsreader', 'Georgia', 'serif'],
+                    },
+                    colors: {
+                        canvas: 'var(--canvas)',
+                        surface: 'var(--surface)',
+                        'surface-subtle': 'var(--surface-subtle)',
+                        'surface-active': 'var(--surface-active)',
+                        border: 'var(--border)',
+                        'border-strong': 'var(--border-strong)',
+                        ink: 'var(--ink)',
+                        'ink-muted': 'var(--ink-muted)',
+                        'ink-faint': 'var(--ink-faint)',
+                        accent: 'var(--accent)',
+                        'accent-hover': 'var(--accent-hover)',
+                        positive: 'var(--positive)',
+                        warning: 'var(--warning)'
+                    }
+                }
+            }
+        }
+    </script>
 </head>
 <body class="min-h-full flex flex-col selection:bg-blue-600 selection:text-white">
 
-    <!-- Top Application Bar -->
-    <header class="border-b border-border bg-canvas/90 backdrop-blur sticky top-0 z-30">
+    <!-- Top Navigation Header -->
+    <header class="border-b border-border bg-canvas/90 backdrop-blur sticky top-0 z-30 transition-colors">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
             <div class="flex items-center space-x-3">
                 <a href="#" onclick="switchTool('debt'); return false;" class="flex items-center space-x-2.5 group">
-                    <span class="w-7 h-7 rounded-lg bg-surface-subtle border border-border flex items-center justify-center text-xs font-semibold text-ink group-hover:border-border-strong transition">
+                    <span class="w-7 h-7 rounded-lg bg-surface border border-border flex items-center justify-center text-xs font-semibold text-ink group-hover:border-border-strong transition">
                         Ω
                     </span>
                     <span class="text-sm font-semibold tracking-tight text-ink">OmniTools</span>
@@ -91,10 +149,18 @@
                 <span id="currentToolBreadcrumb" class="text-xs text-ink-muted hidden sm:inline font-medium">Debt Payoff Engine</span>
             </div>
 
-            <div class="flex items-center space-x-3">
+            <div class="flex items-center space-x-2.5">
+                <!-- Theme Toggle Button -->
+                <button id="themeToggleBtn" onclick="toggleTheme()" 
+                        class="flex items-center space-x-1.5 text-xs text-ink-muted hover:text-ink bg-surface px-2.5 py-1 rounded-md border border-border hover:border-border-strong transition cursor-pointer"
+                        title="Toggle Light / Dark mode">
+                    <span id="themeIcon">☀️</span>
+                    <span id="themeLabel" class="hidden sm:inline font-medium">Light</span>
+                </button>
+
                 <!-- Currency Selector -->
-                <div class="flex items-center space-x-1.5 text-xs text-ink-muted bg-surface px-2.5 py-1 rounded-md border border-border">
-                    <label for="globalCurrency" class="text-[11px] text-ink-faint">Currency</label>
+                <div class="flex items-center space-x-1 text-xs text-ink-muted bg-surface px-2.5 py-1 rounded-md border border-border">
+                    <label for="globalCurrency" class="text-[11px] text-ink-faint">Cur</label>
                     <select id="globalCurrency" onchange="onCurrencyChange(this.value)" class="bg-transparent text-ink font-medium focus:outline-none cursor-pointer">
                         <option value="$" class="bg-surface text-ink" selected>$ USD</option>
                         <option value="₹" class="bg-surface text-ink">₹ INR</option>
@@ -106,33 +172,33 @@
                 </div>
 
                 <a href="https://rakeshaurro.gumroad.com" target="_blank" rel="noopener noreferrer" 
-                   class="text-xs text-ink-muted hover:text-ink transition px-2.5 py-1 rounded-md hover:bg-surface border border-transparent hover:border-border">
-                    Offline Workbooks ↗
+                   class="text-xs text-ink-muted hover:text-ink transition px-2.5 py-1 rounded-md hover:bg-surface border border-transparent hover:border-border hidden md:inline">
+                    Workbooks ↗
                 </a>
             </div>
         </div>
 
         <!-- Navigation Tabs: Tactile Segmented Switch -->
-        <nav class="border-t border-border bg-surface/40 overflow-x-auto scrollbar-none">
+        <nav class="border-t border-border bg-surface-subtle/50 overflow-x-auto scrollbar-none transition-colors">
             <div class="max-w-6xl mx-auto px-4 sm:px-6 flex items-center space-x-1 py-1.5">
                 <button id="tab-debt" onclick="switchTool('debt')" 
-                        class="tool-btn px-3 py-1.5 rounded-md text-xs font-medium transition bg-surface-active text-ink border border-border-strong">
+                        class="tool-btn px-3 py-1.5 rounded-md text-xs font-medium transition bg-surface text-ink shadow-sm border border-border">
                     Debt Payoff
                 </button>
                 <button id="tab-invoice" onclick="switchTool('invoice')" 
-                        class="tool-btn px-3 py-1.5 rounded-md text-xs font-medium transition text-ink-muted hover:text-ink hover:bg-surface-subtle">
+                        class="tool-btn px-3 py-1.5 rounded-md text-xs font-medium transition text-ink-muted hover:text-ink hover:bg-surface">
                     Invoice Builder
                 </button>
                 <button id="tab-sip" onclick="switchTool('sip')" 
-                        class="tool-btn px-3 py-1.5 rounded-md text-xs font-medium transition text-ink-muted hover:text-ink hover:bg-surface-subtle">
+                        class="tool-btn px-3 py-1.5 rounded-md text-xs font-medium transition text-ink-muted hover:text-ink hover:bg-surface">
                     Compound Wealth
                 </button>
                 <button id="tab-budget" onclick="switchTool('budget')" 
-                        class="tool-btn px-3 py-1.5 rounded-md text-xs font-medium transition text-ink-muted hover:text-ink hover:bg-surface-subtle">
+                        class="tool-btn px-3 py-1.5 rounded-md text-xs font-medium transition text-ink-muted hover:text-ink hover:bg-surface">
                     50/30/20 Budget
                 </button>
                 <button id="tab-prompts" onclick="switchTool('prompts')" 
-                        class="tool-btn px-3 py-1.5 rounded-md text-xs font-medium transition text-ink-muted hover:text-ink hover:bg-surface-subtle">
+                        class="tool-btn px-3 py-1.5 rounded-md text-xs font-medium transition text-ink-muted hover:text-ink hover:bg-surface">
                     Prompt Swipe File
                 </button>
             </div>
@@ -141,7 +207,7 @@
 
     <!-- Top Google AdSense Placement -->
     <aside class="max-w-6xl mx-auto px-4 sm:px-6 mt-4 w-full">
-        <div class="bg-surface/50 border border-border rounded-lg p-2.5 text-center flex flex-col items-center justify-center min-h-[80px]">
+        <div class="bg-surface border border-border rounded-lg p-2.5 text-center flex flex-col items-center justify-center min-h-[80px] shadow-sm">
             <span class="text-[10px] font-medium text-ink-faint uppercase tracking-wider mb-1">Sponsored Notice</span>
             <ins class="adsbygoogle"
                  style="display:block"
@@ -168,12 +234,12 @@
             </header>
 
             <!-- Strategy & Extra Monthly Input Bar -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl bg-surface border border-border">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl bg-surface border border-border shadow-sm">
                 <div class="space-y-2">
                     <label class="text-xs text-ink-muted font-medium">Strategy Method</label>
-                    <div class="grid grid-cols-2 gap-1.5 bg-canvas p-1 rounded-lg border border-border">
+                    <div class="grid grid-cols-2 gap-1.5 bg-surface-subtle p-1 rounded-lg border border-border">
                         <button id="btnSnowball" onclick="setDebtStrategy('snowball')" 
-                                class="py-1.5 px-3 rounded text-xs font-medium transition bg-surface-active text-ink shadow-sm">
+                                class="py-1.5 px-3 rounded text-xs font-medium transition bg-surface text-ink shadow-sm border border-border">
                             Snowball (Smallest First)
                         </button>
                         <button id="btnAvalanche" onclick="setDebtStrategy('avalanche')" 
@@ -190,31 +256,31 @@
                     </div>
                     <div class="flex items-center space-x-3">
                         <input type="range" id="extraPaymentRange" min="0" max="2500" step="25" value="200" oninput="updateDebtExtraPayment(this.value)" 
-                               class="w-full h-1.5 bg-canvas rounded appearance-none cursor-pointer">
+                               class="w-full h-1.5 bg-surface-subtle rounded appearance-none cursor-pointer">
                         <input type="number" id="extraPaymentInput" value="200" min="0" max="50000" step="25" oninput="updateDebtExtraPayment(this.value)" 
-                               class="w-24 bg-canvas border border-border rounded px-2 py-1 text-xs text-center tabular-numbers text-ink focus:outline-none focus:border-border-strong">
+                               class="w-24 bg-surface-subtle border border-border rounded px-2 py-1 text-xs text-center tabular-numbers text-ink focus:outline-none focus:border-border-strong">
                     </div>
                 </div>
             </div>
 
             <!-- Key Metric Cards -->
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div class="p-3.5 rounded-xl bg-surface border border-border">
+                <div class="p-3.5 rounded-xl bg-surface border border-border shadow-sm">
                     <div class="text-[11px] text-ink-faint font-medium">Current Balance</div>
                     <div id="kpiTotalDebt" class="text-xl sm:text-2xl font-semibold text-ink tabular-numbers mt-0.5">$0</div>
                     <div class="text-[11px] text-ink-muted mt-0.5">Across all debts</div>
                 </div>
-                <div class="p-3.5 rounded-xl bg-surface border border-border">
+                <div class="p-3.5 rounded-xl bg-surface border border-border shadow-sm">
                     <div class="text-[11px] text-ink-faint font-medium">Total Interest Due</div>
                     <div id="kpiTotalInterest" class="text-xl sm:text-2xl font-semibold text-warning tabular-numbers mt-0.5">$0</div>
                     <div id="kpiInterestSaved" class="text-[11px] text-positive font-medium mt-0.5 tabular-numbers">Save $0 vs minimums</div>
                 </div>
-                <div class="p-3.5 rounded-xl bg-surface border border-border">
+                <div class="p-3.5 rounded-xl bg-surface border border-border shadow-sm">
                     <div class="text-[11px] text-ink-faint font-medium">Months to Freedom</div>
                     <div id="kpiMonths" class="text-xl sm:text-2xl font-semibold text-ink tabular-numbers mt-0.5">0 mos</div>
                     <div id="kpiMonthsSaved" class="text-[11px] text-ink-muted mt-0.5 tabular-numbers">0 months saved</div>
                 </div>
-                <div class="p-3.5 rounded-xl bg-surface border border-border">
+                <div class="p-3.5 rounded-xl bg-surface border border-border shadow-sm">
                     <div class="text-[11px] text-ink-faint font-medium">Target Debt-Free Date</div>
                     <div id="kpiDebtFreeDate" class="text-xl sm:text-2xl font-semibold text-ink mt-0.5">—</div>
                     <div class="text-[11px] text-ink-muted mt-0.5">Projected milestone</div>
@@ -236,7 +302,7 @@
 
                 <!-- Right: Curve & Payoff Order -->
                 <div class="lg:col-span-6 space-y-4">
-                    <div class="p-4 rounded-xl bg-surface border border-border space-y-4">
+                    <div class="p-4 rounded-xl bg-surface border border-border shadow-sm space-y-4">
                         <div class="flex items-center justify-between text-xs">
                             <span class="font-medium text-ink">Principal Balance Trajectory</span>
                             <span id="chartMethodBadge" class="text-ink-muted font-normal">Snowball Order</span>
@@ -251,7 +317,7 @@
                     </div>
 
                     <!-- Subtle Offline Funnel -->
-                    <div class="p-3.5 rounded-lg bg-surface border border-border flex items-center justify-between text-xs">
+                    <div class="p-3.5 rounded-lg bg-surface border border-border shadow-sm flex items-center justify-between text-xs">
                         <div class="text-ink-muted">Prefer keeping this in your private Excel or Sheets?</div>
                         <a href="https://rakeshaurro.gumroad.com/l/zxgca" target="_blank" rel="noopener noreferrer" 
                            class="font-medium text-ink hover:text-accent transition underline decoration-border-strong underline-offset-4">
@@ -274,7 +340,7 @@
             </header>
 
             <!-- Printable Sheet -->
-            <div id="printableInvoice" class="bg-white text-slate-900 p-8 sm:p-12 rounded-xl shadow-lg border border-border max-w-3xl mx-auto space-y-8 font-sans">
+            <div id="printableInvoice" class="bg-white text-slate-900 p-8 sm:p-12 rounded-xl shadow-md border border-slate-200 max-w-3xl mx-auto space-y-8 font-sans">
                 <!-- Header -->
                 <div class="flex justify-between items-start gap-4 border-b border-slate-200 pb-6">
                     <div class="space-y-1 w-2/3">
@@ -354,7 +420,7 @@
             </div>
 
             <div class="flex items-center justify-center space-x-3 print:hidden">
-                <button onclick="window.print()" class="px-4 py-2 rounded-lg bg-ink text-canvas text-xs font-semibold hover:bg-white transition">
+                <button onclick="window.print()" class="px-4 py-2 rounded-lg bg-accent text-white text-xs font-medium hover:bg-accent-hover transition shadow-sm">
                     Download PDF / Print
                 </button>
             </div>
@@ -371,7 +437,7 @@
                 </p>
             </header>
 
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 p-6 rounded-xl bg-surface border border-border">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 p-6 rounded-xl bg-surface border border-border shadow-sm">
                 <div class="lg:col-span-5 space-y-5">
                     <div class="space-y-1.5">
                         <div class="flex justify-between text-xs font-medium">
@@ -379,7 +445,7 @@
                             <span id="sipMonthlyLabel" class="tabular-numbers text-ink font-semibold">$500/mo</span>
                         </div>
                         <input type="range" id="sipMonthlyRange" min="50" max="5000" step="50" value="500" oninput="calculateSIP()" 
-                               class="w-full h-1.5 bg-canvas rounded appearance-none cursor-pointer">
+                               class="w-full h-1.5 bg-surface-subtle rounded appearance-none cursor-pointer">
                     </div>
 
                     <div class="space-y-1.5">
@@ -388,7 +454,7 @@
                             <span id="sipReturnLabel" class="tabular-numbers text-ink font-semibold">12.0%</span>
                         </div>
                         <input type="range" id="sipReturnRange" min="3" max="25" step="0.5" value="12" oninput="calculateSIP()" 
-                               class="w-full h-1.5 bg-canvas rounded appearance-none cursor-pointer">
+                               class="w-full h-1.5 bg-surface-subtle rounded appearance-none cursor-pointer">
                     </div>
 
                     <div class="space-y-1.5">
@@ -397,7 +463,7 @@
                             <span id="sipYearsLabel" class="tabular-numbers text-ink font-semibold">15 Years</span>
                         </div>
                         <input type="range" id="sipYearsRange" min="1" max="40" step="1" value="15" oninput="calculateSIP()" 
-                               class="w-full h-1.5 bg-canvas rounded appearance-none cursor-pointer">
+                               class="w-full h-1.5 bg-surface-subtle rounded appearance-none cursor-pointer">
                     </div>
 
                     <div class="pt-4 border-t border-border space-y-2 text-xs">
@@ -436,35 +502,35 @@
                 </p>
             </header>
 
-            <div class="max-w-2xl mx-auto p-6 rounded-xl bg-surface border border-border space-y-6">
+            <div class="max-w-2xl mx-auto p-6 rounded-xl bg-surface border border-border shadow-sm space-y-6">
                 <div class="space-y-1.5">
                     <label class="text-xs font-medium text-ink-muted">Net Monthly Take-Home Pay</label>
                     <div class="relative">
                         <span id="budgetCurrPrefix" class="absolute left-3.5 top-2.5 text-sm font-semibold text-ink-faint">$</span>
                         <input type="number" id="budgetIncomeInput" value="4500" oninput="calculateBudget()" 
-                               class="w-full bg-canvas border border-border rounded-lg pl-8 pr-4 py-2 text-base font-semibold text-ink tabular-numbers focus:outline-none focus:border-border-strong">
+                               class="w-full bg-surface-subtle border border-border rounded-lg pl-8 pr-4 py-2 text-base font-semibold text-ink tabular-numbers focus:outline-none focus:border-border-strong">
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div class="p-3.5 rounded-lg bg-canvas border border-border space-y-1">
+                    <div class="p-3.5 rounded-lg bg-surface-subtle border border-border space-y-1">
                         <div class="text-[11px] text-ink-faint font-medium">50% Needs</div>
                         <div id="budgetNeedsVal" class="text-lg font-semibold text-ink tabular-numbers">$2,250</div>
                         <p class="text-[11px] text-ink-muted">Housing, essentials, minimum debt obligations.</p>
                     </div>
-                    <div class="p-3.5 rounded-lg bg-canvas border border-border space-y-1">
+                    <div class="p-3.5 rounded-lg bg-surface-subtle border border-border space-y-1">
                         <div class="text-[11px] text-ink-faint font-medium">30% Wants</div>
                         <div id="budgetWantsVal" class="text-lg font-semibold text-ink tabular-numbers">$1,350</div>
                         <p class="text-[11px] text-ink-muted">Dining, entertainment, personal discretionary spending.</p>
                     </div>
-                    <div class="p-3.5 rounded-lg bg-canvas border border-border space-y-1">
+                    <div class="p-3.5 rounded-lg bg-surface-subtle border border-border space-y-1">
                         <div class="text-[11px] text-ink-faint font-medium">20% Savings</div>
                         <div id="budgetSavingsVal" class="text-lg font-semibold text-ink tabular-numbers">$900</div>
                         <p class="text-[11px] text-ink-muted">Emergency reserves, investments, accelerated debt.</p>
                     </div>
                 </div>
 
-                <div class="p-3 rounded-lg bg-canvas border border-border flex justify-between items-center text-xs">
+                <div class="p-3 rounded-lg bg-surface-subtle border border-border flex justify-between items-center text-xs">
                     <span class="text-ink-muted">Safe Weekly Discretionary Cap</span>
                     <span id="budgetWeeklyCap" class="font-semibold text-ink tabular-numbers">$337.50 / week</span>
                 </div>
@@ -487,7 +553,7 @@
                     <input type="text" id="promptSearchInput" placeholder="Filter prompts by keyword..." oninput="filterPrompts(this.value)" 
                            class="flex-1 bg-surface border border-border rounded-lg px-3.5 py-2 text-xs text-ink placeholder-ink-faint focus:outline-none focus:border-border-strong">
                     <div class="flex items-center space-x-1 overflow-x-auto text-xs scrollbar-none">
-                        <button onclick="filterPromptsCategory('all')" class="cat-btn px-2.5 py-1.5 rounded text-ink bg-surface-active font-medium">All</button>
+                        <button onclick="filterPromptsCategory('all')" class="cat-btn px-2.5 py-1.5 rounded text-ink bg-surface shadow-sm font-medium border border-border">All</button>
                         <button onclick="filterPromptsCategory('copy')" class="cat-btn px-2.5 py-1.5 rounded text-ink-muted hover:text-ink font-medium">Copywriting</button>
                         <button onclick="filterPromptsCategory('email')" class="cat-btn px-2.5 py-1.5 rounded text-ink-muted hover:text-ink font-medium">Outreach</button>
                         <button onclick="filterPromptsCategory('social')" class="cat-btn px-2.5 py-1.5 rounded text-ink-muted hover:text-ink font-medium">Social</button>
@@ -501,7 +567,7 @@
 
         <!-- Mid-Content Google AdSense Placement -->
         <aside class="mt-12 w-full">
-            <div class="bg-surface/50 border border-border rounded-lg p-2.5 text-center flex flex-col items-center justify-center min-h-[80px]">
+            <div class="bg-surface border border-border rounded-lg p-2.5 text-center flex flex-col items-center justify-center min-h-[80px] shadow-sm">
                 <span class="text-[10px] font-medium text-ink-faint uppercase tracking-wider mb-1">Sponsored Notice</span>
                 <ins class="adsbygoogle"
                      style="display:block"
@@ -515,7 +581,7 @@
     </main>
 
     <!-- Footer & Compliance -->
-    <footer class="border-t border-border py-8 text-center text-xs text-ink-faint mt-12 bg-canvas">
+    <footer class="border-t border-border py-8 text-center text-xs text-ink-faint mt-12 bg-canvas transition-colors">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-3">
             <div class="flex justify-center space-x-6 text-ink-muted">
                 <button onclick="openModal('privacyModal')" class="hover:text-ink transition">Privacy Policy</button>
@@ -527,8 +593,8 @@
     </footer>
 
     <!-- Compliance Modals -->
-    <div id="privacyModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-surface border border-border p-6 rounded-xl max-w-lg w-full text-xs space-y-3 text-ink-muted">
+    <div id="privacyModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-surface border border-border p-6 rounded-xl max-w-lg w-full text-xs space-y-3 text-ink-muted shadow-xl">
             <div class="flex justify-between items-center text-sm font-semibold text-ink border-b border-border pb-2">
                 <span>Privacy Statement</span>
                 <button onclick="closeModal('privacyModal')" class="text-ink-muted hover:text-ink">✕</button>
@@ -538,8 +604,8 @@
         </div>
     </div>
 
-    <div id="termsModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-surface border border-border p-6 rounded-xl max-w-lg w-full text-xs space-y-3 text-ink-muted">
+    <div id="termsModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-surface border border-border p-6 rounded-xl max-w-lg w-full text-xs space-y-3 text-ink-muted shadow-xl">
             <div class="flex justify-between items-center text-sm font-semibold text-ink border-b border-border pb-2">
                 <span>Terms of Use</span>
                 <button onclick="closeModal('termsModal')" class="text-ink-muted hover:text-ink">✕</button>
@@ -548,8 +614,8 @@
         </div>
     </div>
 
-    <div id="disclaimerModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-surface border border-border p-6 rounded-xl max-w-lg w-full text-xs space-y-3 text-ink-muted">
+    <div id="disclaimerModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-surface border border-border p-6 rounded-xl max-w-lg w-full text-xs space-y-3 text-ink-muted shadow-xl">
             <div class="flex justify-between items-center text-sm font-semibold text-ink border-b border-border pb-2">
                 <span>Financial Disclaimer</span>
                 <button onclick="closeModal('disclaimerModal')" class="text-ink-muted hover:text-ink">✕</button>
@@ -569,17 +635,41 @@
             prompts: 'Prompt Swipe File'
         };
 
+        // Theme Toggle Handler
+        function updateThemeUI() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const icon = document.getElementById('themeIcon');
+            const label = document.getElementById('themeLabel');
+            if (icon && label) {
+                if (isDark) {
+                    icon.innerText = '🌙';
+                    label.innerText = 'Dark';
+                } else {
+                    icon.innerText = '☀️';
+                    label.innerText = 'Light';
+                }
+            }
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('omnitools_theme', isDark ? 'dark' : 'light');
+            updateThemeUI();
+            renderDebtAll();
+            calculateSIP();
+        }
+
         function switchTool(toolId) {
             document.querySelectorAll('.tool-view').forEach(el => el.classList.add('hidden'));
             document.querySelectorAll('.tool-btn').forEach(el => {
-                el.className = "tool-btn px-3 py-1.5 rounded-md text-xs font-medium transition text-ink-muted hover:text-ink hover:bg-surface-subtle";
+                el.className = "tool-btn px-3 py-1.5 rounded-md text-xs font-medium transition text-ink-muted hover:text-ink hover:bg-surface";
             });
 
             const activeView = document.getElementById(`view-${toolId}`);
             const activeTab = document.getElementById(`tab-${toolId}`);
             if (activeView) activeView.classList.remove('hidden');
             if (activeTab) {
-                activeTab.className = "tool-btn px-3 py-1.5 rounded-md text-xs font-medium transition bg-surface-active text-ink border border-border-strong";
+                activeTab.className = "tool-btn px-3 py-1.5 rounded-md text-xs font-medium transition bg-surface text-ink shadow-sm border border-border";
             }
             document.getElementById('currentToolBreadcrumb').innerText = toolNames[toolId] || '';
 
@@ -621,11 +711,11 @@
             const badge = document.getElementById('chartMethodBadge');
 
             if (strategy === 'snowball') {
-                btnSnow.className = "py-1.5 px-3 rounded text-xs font-medium transition bg-surface-active text-ink shadow-sm";
+                btnSnow.className = "py-1.5 px-3 rounded text-xs font-medium transition bg-surface text-ink shadow-sm border border-border";
                 btnAval.className = "py-1.5 px-3 rounded text-xs font-medium transition text-ink-muted hover:text-ink";
                 badge.innerText = "Snowball Order (Smallest Balance First)";
             } else {
-                btnAval.className = "py-1.5 px-3 rounded text-xs font-medium transition bg-surface-active text-ink shadow-sm";
+                btnAval.className = "py-1.5 px-3 rounded text-xs font-medium transition bg-surface text-ink shadow-sm border border-border";
                 btnSnow.className = "py-1.5 px-3 rounded text-xs font-medium transition text-ink-muted hover:text-ink";
                 badge.innerText = "Avalanche Order (Highest Interest First)";
             }
@@ -665,7 +755,7 @@
         function renderDebtRows() {
             const container = document.getElementById('debtsContainer');
             container.innerHTML = debtList.map(d => `
-                <div class="p-3 rounded-lg bg-surface border border-border flex items-center justify-between gap-3 text-xs">
+                <div class="p-3 rounded-lg bg-surface border border-border shadow-sm flex items-center justify-between gap-3 text-xs">
                     <div class="flex-1">
                         <input type="text" value="${d.name}" onchange="updateDebtField(${d.id}, 'name', this.value)"
                                class="bg-transparent font-medium text-ink focus:outline-none w-full">
@@ -674,7 +764,7 @@
                     <div class="flex items-center space-x-2">
                         <div class="w-24">
                             <input type="number" value="${d.balance}" oninput="updateDebtField(${d.id}, 'balance', this.value)"
-                                   class="w-full bg-canvas border border-border rounded px-2 py-1 text-xs text-right tabular-numbers text-ink focus:outline-none">
+                                   class="w-full bg-surface-subtle border border-border rounded px-2 py-1 text-xs text-right tabular-numbers text-ink focus:outline-none">
                         </div>
                         <button onclick="removeDebtRow(${d.id})" class="text-ink-faint hover:text-ink px-1.5 py-1">✕</button>
                     </div>
@@ -770,6 +860,11 @@
             const step = Math.max(1, Math.floor(snapshots.length / 15));
             const filtered = snapshots.filter((_, idx) => idx % step === 0);
 
+            const style = getComputedStyle(document.documentElement);
+            const gridColor = style.getPropertyValue('--chart-grid').trim();
+            const tickColor = style.getPropertyValue('--chart-tick').trim();
+            const chartBg = style.getPropertyValue('--chart-bg').trim();
+
             if (debtChartInstance) debtChartInstance.destroy();
             debtChartInstance = new Chart(ctx, {
                 type: 'line',
@@ -778,7 +873,7 @@
                     datasets: [{
                         data: filtered.map(d => d.balance),
                         borderColor: '#2563EB',
-                        backgroundColor: 'rgba(37, 99, 235, 0.08)',
+                        backgroundColor: chartBg,
                         fill: true,
                         tension: 0.25,
                         borderWidth: 2,
@@ -790,11 +885,11 @@
                     maintainAspectRatio: false,
                     plugins: { legend: { display: false } },
                     scales: {
-                        x: { grid: { color: 'rgba(255, 255, 255, 0.04)' }, ticks: { color: '#5A6072', font: { size: 10 } } },
+                        x: { grid: { color: gridColor }, ticks: { color: tickColor, font: { size: 10 } } },
                         y: {
-                            grid: { color: 'rgba(255, 255, 255, 0.04)' },
+                            grid: { color: gridColor },
                             ticks: {
-                                color: '#5A6072', font: { size: 10 },
+                                color: tickColor, font: { size: 10 },
                                 callback: v => currentCurrency + (v >= 1000 ? (v / 1000).toFixed(0) + 'k' : v)
                             }
                         }
@@ -900,6 +995,11 @@
                 yearlyMaturity.push(Math.round(val));
             }
 
+            const style = getComputedStyle(document.documentElement);
+            const gridColor = style.getPropertyValue('--chart-grid').trim();
+            const tickColor = style.getPropertyValue('--chart-tick').trim();
+            const barPrincipal = document.documentElement.classList.contains('dark') ? '#222631' : '#E2E8F0';
+
             const ctx = document.getElementById('sipChart').getContext('2d');
             if (sipChartInstance) sipChartInstance.destroy();
             sipChartInstance = new Chart(ctx, {
@@ -907,20 +1007,20 @@
                 data: {
                     labels: labels,
                     datasets: [
-                        { label: 'Principal', data: yearlyInvested, backgroundColor: '#222631' },
+                        { label: 'Principal', data: yearlyInvested, backgroundColor: barPrincipal },
                         { label: 'Total Value', data: yearlyMaturity, backgroundColor: '#2563EB' }
                     ]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    plugins: { legend: { labels: { color: '#8E94A4', font: { size: 10 } } } },
+                    plugins: { legend: { labels: { color: tickColor, font: { size: 10 } } } },
                     scales: {
-                        x: { grid: { display: false }, ticks: { color: '#5A6072', font: { size: 9 } } },
+                        x: { grid: { display: false }, ticks: { color: tickColor, font: { size: 9 } } },
                         y: {
-                            grid: { color: 'rgba(255, 255, 255, 0.04)' },
+                            grid: { color: gridColor },
                             ticks: {
-                                color: '#5A6072', font: { size: 9 },
+                                color: tickColor, font: { size: 9 },
                                 callback: v => currentCurrency + (v >= 1000 ? (v / 1000).toFixed(0) + 'k' : v)
                             }
                         }
@@ -976,14 +1076,14 @@
         function renderPrompts(list) {
             const grid = document.getElementById('promptsGrid');
             grid.innerHTML = list.map(item => `
-                <div class="p-4 rounded-xl bg-surface border border-border flex flex-col justify-between space-y-3">
+                <div class="p-4 rounded-xl bg-surface border border-border shadow-sm flex flex-col justify-between space-y-3">
                     <div class="space-y-1.5">
                         <span class="text-[10px] font-medium text-ink-faint uppercase tracking-wider">${item.category}</span>
                         <h4 class="font-medium text-sm text-ink">${item.title}</h4>
-                        <pre class="bg-canvas p-2.5 rounded text-ink-muted text-[11px] font-mono whitespace-pre-wrap border border-border max-h-32 overflow-y-auto">${item.prompt}</pre>
+                        <pre class="bg-surface-subtle p-2.5 rounded text-ink-muted text-[11px] font-mono whitespace-pre-wrap border border-border max-h-32 overflow-y-auto">${item.prompt}</pre>
                     </div>
                     <button onclick="copyPromptText(this, \`${item.prompt.replace(/`/g, '\\`')}\`)" 
-                            class="w-full py-1.5 rounded bg-surface-subtle hover:bg-surface-active text-ink text-xs font-medium transition border border-border">
+                            class="w-full py-1.5 rounded bg-surface hover:bg-surface-subtle text-ink text-xs font-medium transition border border-border shadow-sm">
                         Copy Architecture
                     </button>
                 </div>
@@ -1005,7 +1105,7 @@
             document.querySelectorAll('.cat-btn').forEach(btn => {
                 btn.className = "cat-btn px-2.5 py-1.5 rounded text-ink-muted hover:text-ink font-medium";
             });
-            event.target.className = "cat-btn px-2.5 py-1.5 rounded text-ink bg-surface-active font-medium";
+            event.target.className = "cat-btn px-2.5 py-1.5 rounded text-ink bg-surface shadow-sm border border-border font-medium";
             filterPrompts(document.getElementById('promptSearchInput').value);
         }
 
@@ -1013,16 +1113,17 @@
             navigator.clipboard.writeText(text).then(() => {
                 const orig = btn.innerText;
                 btn.innerText = "Copied to Clipboard";
-                btn.className = "w-full py-1.5 rounded bg-positive text-canvas text-xs font-semibold transition";
+                btn.className = "w-full py-1.5 rounded bg-positive text-white text-xs font-semibold transition";
                 setTimeout(() => {
                     btn.innerText = orig;
-                    btn.className = "w-full py-1.5 rounded bg-surface-subtle hover:bg-surface-active text-ink text-xs font-medium transition border border-border";
+                    btn.className = "w-full py-1.5 rounded bg-surface hover:bg-surface-subtle text-ink text-xs font-medium transition border border-border shadow-sm";
                 }, 2000);
             });
         }
 
         // Initialize
         window.addEventListener('DOMContentLoaded', () => {
+            updateThemeUI();
             const dateInput = document.getElementById('invDate');
             if (dateInput) dateInput.valueAsDate = new Date();
             renderDebtRows();
