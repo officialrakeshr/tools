@@ -47,10 +47,10 @@
             --accent-hover: #1D4ED8;
             --positive: #059669;
             --warning: #D97706;
+            --danger: #DC2626;
             --chart-grid: rgba(0, 0, 0, 0.06);
             --chart-tick: #6B7280;
             --chart-bg: rgba(37, 99, 235, 0.06);
-            --ad-placeholder: #F3F4F6;
         }
 
         html.dark {
@@ -67,10 +67,10 @@
             --accent-hover: #2563EB;
             --positive: #10B981;
             --warning: #F59E0B;
+            --danger: #EF4444;
             --chart-grid: rgba(255, 255, 255, 0.04);
             --chart-tick: #5A6072;
             --chart-bg: rgba(37, 99, 235, 0.08);
-            --ad-placeholder: #15171E;
         }
 
         body {
@@ -97,10 +97,13 @@
                 top: 0;
                 width: 100%;
                 margin: 0;
-                padding: 20px;
+                padding: 24px;
                 background: white !important;
                 color: black !important;
+                border: none !important;
+                box-shadow: none !important;
             }
+            .print\\:hidden { display: none !important; }
         }
     </style>
 
@@ -126,7 +129,8 @@
                         accent: 'var(--accent)',
                         'accent-hover': 'var(--accent-hover)',
                         positive: 'var(--positive)',
-                        warning: 'var(--warning)'
+                        warning: 'var(--warning)',
+                        danger: 'var(--danger)'
                     }
                 }
             }
@@ -135,7 +139,7 @@
 </head>
 <body class="min-h-full flex flex-col selection:bg-blue-600 selection:text-white">
 
-    <!-- Top Navigation Header -->
+    <!-- Top Application Bar -->
     <header class="border-b border-border bg-canvas/90 backdrop-blur sticky top-0 z-30 transition-colors">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
             <div class="flex items-center space-x-3">
@@ -149,7 +153,7 @@
                 <span id="currentToolBreadcrumb" class="text-xs text-ink-muted hidden sm:inline font-medium">Debt Payoff Engine</span>
             </div>
 
-            <div class="flex items-center space-x-2.5">
+            <div class="flex items-center space-x-2">
                 <!-- Theme Toggle Button -->
                 <button id="themeToggleBtn" onclick="toggleTheme()" 
                         class="flex items-center space-x-1.5 text-xs text-ink-muted hover:text-ink bg-surface px-2.5 py-1 rounded-md border border-border hover:border-border-strong transition cursor-pointer"
@@ -159,7 +163,7 @@
                 </button>
 
                 <!-- Currency Selector -->
-                <div class="flex items-center space-x-1 text-xs text-ink-muted bg-surface px-2.5 py-1 rounded-md border border-border">
+                <div class="flex items-center space-x-1 text-xs text-ink-muted bg-surface px-2 py-1 rounded-md border border-border">
                     <label for="globalCurrency" class="text-[11px] text-ink-faint">Cur</label>
                     <select id="globalCurrency" onchange="onCurrencyChange(this.value)" class="bg-transparent text-ink font-medium focus:outline-none cursor-pointer">
                         <option value="$" class="bg-surface text-ink" selected>$ USD</option>
@@ -225,13 +229,26 @@
         <!-- ============================================================= -->
         <!-- TOOL 1: DEBT SNOWBALL & AVALANCHE CALCULATOR -->
         <!-- ============================================================= -->
-        <section id="view-debt" class="tool-view space-y-8">
-            <header class="space-y-1">
-                <h2 class="font-serif text-2xl sm:text-3xl text-ink font-normal">Debt Elimination Strategy</h2>
-                <p class="text-xs sm:text-sm text-ink-muted max-w-xl">
-                    Compare psychological momentum against interest minimization to identify the exact month you eliminate all liabilities.
-                </p>
+        <section id="view-debt" class="tool-view space-y-6">
+            <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div>
+                    <h2 class="font-serif text-2xl sm:text-3xl text-ink font-normal">Debt Elimination Strategy</h2>
+                    <p class="text-xs sm:text-sm text-ink-muted max-w-xl">
+                        Compare psychological momentum against interest minimization to calculate your exact debt-free timeline.
+                    </p>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button onclick="resetDebtDefaults()" class="text-xs text-ink-muted hover:text-ink transition border border-border px-2.5 py-1 rounded bg-surface">
+                        ↺ Reset Sample Data
+                    </button>
+                </div>
             </header>
+
+            <!-- Negative Amortization Alert Box (Shown only if interest > min payment) -->
+            <div id="debtWarningBanner" class="hidden p-3.5 rounded-xl bg-danger/10 border border-danger/30 text-danger text-xs flex items-start space-x-2.5">
+                <span class="font-bold">⚠️ Warning:</span>
+                <span id="debtWarningText">One or more accounts have a minimum payment lower than monthly interest.</span>
+            </div>
 
             <!-- Strategy & Extra Monthly Input Bar -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl bg-surface border border-border shadow-sm">
@@ -332,29 +349,51 @@
         <!-- TOOL 2: INVOICE BUILDER -->
         <!-- ============================================================= -->
         <section id="view-invoice" class="tool-view hidden space-y-6">
-            <header class="space-y-1">
-                <h2 class="font-serif text-2xl sm:text-3xl text-ink font-normal">Invoice Builder</h2>
-                <p class="text-xs sm:text-sm text-ink-muted max-w-xl">
-                    Generate clean, typographic client invoices. Everything runs in-memory; nothing is stored on a server.
-                </p>
+            <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div>
+                    <h2 class="font-serif text-2xl sm:text-3xl text-ink font-normal">Invoice Builder</h2>
+                    <p class="text-xs sm:text-sm text-ink-muted max-w-xl">
+                        Generate clean client invoices with itemized taxes, discounts, and payment notes. Exports to PDF.
+                    </p>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button onclick="resetInvoiceData()" class="text-xs text-ink-muted hover:text-ink transition border border-border px-2.5 py-1 rounded bg-surface">
+                        ↺ Reset Sample
+                    </button>
+                    <button onclick="window.print()" class="px-3.5 py-1 rounded-md bg-accent text-white text-xs font-medium hover:bg-accent-hover transition shadow-sm">
+                        🖨️ Export PDF / Print
+                    </button>
+                </div>
             </header>
 
             <!-- Printable Sheet -->
-            <div id="printableInvoice" class="bg-white text-slate-900 p-8 sm:p-12 rounded-xl shadow-md border border-slate-200 max-w-3xl mx-auto space-y-8 font-sans">
+            <div id="printableInvoice" class="bg-white text-slate-900 p-8 sm:p-12 rounded-xl shadow-md border border-slate-200 max-w-3xl mx-auto space-y-6 font-sans">
                 <!-- Header -->
                 <div class="flex justify-between items-start gap-4 border-b border-slate-200 pb-6">
                     <div class="space-y-1 w-2/3">
-                        <input type="text" id="invMyBusiness" value="Your Business or Studio" 
+                        <input type="text" id="invMyBusiness" value="Your Business or Studio" oninput="saveInvoiceState()"
                                class="font-serif text-2xl font-medium text-slate-900 border-b border-transparent hover:border-slate-300 focus:border-slate-600 focus:outline-none w-full">
-                        <input type="text" id="invMyEmail" value="billing@domain.com • +1 (555) 019-2834" 
+                        <input type="text" id="invMyEmail" value="billing@domain.com • +1 (555) 019-2834" oninput="saveInvoiceState()"
                                class="text-xs text-slate-500 border-b border-transparent hover:border-slate-300 focus:outline-none w-full">
                     </div>
-                    <div class="text-right">
-                        <div class="text-xs uppercase font-semibold tracking-widest text-slate-400">Invoice</div>
-                        <input type="text" id="invNumber" value="INV-001" 
-                               class="text-sm font-semibold text-slate-800 border-b border-slate-200 focus:outline-none text-right w-24 mt-1">
-                        <div class="mt-2">
-                            <input type="date" id="invDate" class="text-xs text-slate-500 border-b border-slate-200 focus:outline-none text-right">
+                    <div class="text-right space-y-1">
+                        <div class="flex items-center justify-end space-x-2">
+                            <span class="text-xs uppercase font-semibold tracking-widest text-slate-400">Invoice</span>
+                            <select id="invStatus" onchange="saveInvoiceState()" class="text-[11px] font-semibold uppercase px-2 py-0.5 rounded border border-slate-300 bg-slate-50">
+                                <option value="DUE">Due</option>
+                                <option value="PAID">Paid</option>
+                                <option value="DRAFT">Draft</option>
+                            </select>
+                        </div>
+                        <input type="text" id="invNumber" value="INV-001" oninput="saveInvoiceState()"
+                               class="text-sm font-semibold text-slate-800 border-b border-slate-200 focus:outline-none text-right w-24">
+                        <div class="text-xs text-slate-500">
+                            <span>Issue: </span>
+                            <input type="date" id="invDate" onchange="saveInvoiceState()" class="text-xs text-slate-600 border-b border-slate-200 focus:outline-none text-right">
+                        </div>
+                        <div class="text-xs text-slate-500">
+                            <span>Due: </span>
+                            <input type="date" id="invDueDate" onchange="saveInvoiceState()" class="text-xs text-slate-600 border-b border-slate-200 focus:outline-none text-right">
                         </div>
                     </div>
                 </div>
@@ -363,16 +402,16 @@
                 <div class="grid grid-cols-2 gap-8 text-xs">
                     <div class="space-y-1">
                         <div class="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Client Details</div>
-                        <input type="text" id="invClientName" value="Acme Corporation" 
+                        <input type="text" id="invClientName" value="Acme Corporation" oninput="saveInvoiceState()"
                                class="font-semibold text-sm text-slate-900 w-full border-b border-slate-200 focus:outline-none">
-                        <input type="text" id="invClientEmail" value="finance@acmecorp.com" 
+                        <input type="text" id="invClientEmail" value="finance@acmecorp.com" oninput="saveInvoiceState()"
                                class="text-xs text-slate-500 w-full border-b border-slate-200 focus:outline-none">
                     </div>
                     <div class="space-y-1">
                         <div class="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Payment Instructions</div>
-                        <input type="text" id="invPayDetails" value="Bank / UPI Transfer: yourname@upi (Account 491028491)" 
+                        <input type="text" id="invPayDetails" value="Bank / UPI Transfer: yourname@upi (Account 491028491)" oninput="saveInvoiceState()"
                                class="text-xs text-slate-600 w-full border-b border-slate-200 focus:outline-none">
-                        <div class="text-[11px] text-slate-400">Terms: Due within 14 days of receipt.</div>
+                        <div class="text-[11px] text-slate-400">Payment Terms: Net 14 Days from invoice issue date.</div>
                     </div>
                 </div>
 
@@ -395,17 +434,31 @@
                     </button>
                 </div>
 
-                <!-- Totals -->
-                <div class="flex justify-end pt-4 border-t border-slate-200">
-                    <div class="w-56 space-y-2 text-xs">
+                <!-- Calculations: Discount + Tax + Total -->
+                <div class="flex flex-col sm:flex-row justify-between items-start gap-4 pt-4 border-t border-slate-200 text-xs">
+                    <div class="w-full sm:w-1/2 space-y-1">
+                        <label class="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Notes & Terms</label>
+                        <textarea id="invNotes" oninput="saveInvoiceState()" rows="3" placeholder="Thank you for your business. Please reference invoice number when submitting payment." 
+                                  class="w-full text-xs text-slate-600 border border-slate-200 rounded p-2 focus:outline-none resize-none"></textarea>
+                    </div>
+
+                    <div class="w-full sm:w-56 space-y-2">
                         <div class="flex justify-between text-slate-600">
                             <span>Subtotal</span>
                             <span id="invSubtotal" class="font-medium text-slate-900 tabular-numbers">$0.00</span>
                         </div>
                         <div class="flex justify-between items-center text-slate-600">
-                            <span>Tax Rate (%)</span>
-                            <input type="number" id="invTaxRate" value="18" oninput="calculateInvoiceTotal()" 
+                            <span>Discount (%)</span>
+                            <input type="number" id="invDiscountRate" value="0" min="0" max="100" oninput="calculateInvoiceTotal()" 
                                    class="w-12 text-center border border-slate-300 rounded px-1 text-xs">
+                        </div>
+                        <div class="flex justify-between items-center text-slate-600">
+                            <input type="text" id="invTaxLabel" value="Tax / GST" oninput="calculateInvoiceTotal()" class="w-20 text-xs border-b border-dashed border-slate-300 text-slate-600 focus:outline-none">
+                            <div class="flex items-center space-x-1">
+                                <input type="number" id="invTaxRate" value="18" min="0" max="100" oninput="calculateInvoiceTotal()" 
+                                       class="w-12 text-center border border-slate-300 rounded px-1 text-xs">
+                                <span>%</span>
+                            </div>
                         </div>
                         <div class="flex justify-between text-slate-600">
                             <span>Tax Amount</span>
@@ -418,65 +471,76 @@
                     </div>
                 </div>
             </div>
-
-            <div class="flex items-center justify-center space-x-3 print:hidden">
-                <button onclick="window.print()" class="px-4 py-2 rounded-lg bg-accent text-white text-xs font-medium hover:bg-accent-hover transition shadow-sm">
-                    Download PDF / Print
-                </button>
-            </div>
         </section>
 
         <!-- ============================================================= -->
         <!-- TOOL 3: COMPOUND WEALTH & SIP SIMULATOR -->
         <!-- ============================================================= -->
         <section id="view-sip" class="tool-view hidden space-y-6">
-            <header class="space-y-1">
-                <h2 class="font-serif text-2xl sm:text-3xl text-ink font-normal">Compound Wealth Simulator</h2>
-                <p class="text-xs sm:text-sm text-ink-muted max-w-xl">
-                    Model long-term capital compounding through consistent monthly contributions and market rate of return.
-                </p>
+            <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div>
+                    <h2 class="font-serif text-2xl sm:text-3xl text-ink font-normal">Compound Wealth & SIP Simulator</h2>
+                    <p class="text-xs sm:text-sm text-ink-muted max-w-xl">
+                        Model wealth accumulation with initial capital, ongoing contributions, and inflation-adjusted real purchasing power.
+                    </p>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <label class="text-xs text-ink-muted flex items-center space-x-1.5 cursor-pointer bg-surface px-2.5 py-1 rounded border border-border">
+                        <input type="checkbox" id="sipInflationToggle" onchange="calculateSIP()" class="accent-blue-600">
+                        <span>Adjust for Inflation (6%)</span>
+                    </label>
+                </div>
             </header>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 p-6 rounded-xl bg-surface border border-border shadow-sm">
-                <div class="lg:col-span-5 space-y-5">
-                    <div class="space-y-1.5">
+                <div class="lg:col-span-5 space-y-4">
+                    <div class="space-y-1">
                         <div class="flex justify-between text-xs font-medium">
-                            <span class="text-ink-muted">Monthly Contribution</span>
-                            <span id="sipMonthlyLabel" class="tabular-numbers text-ink font-semibold">$500/mo</span>
+                            <span class="text-ink-muted">Initial Lumpsum Capital</span>
+                            <span id="sipLumpsumLabel" class="tabular-numbers text-ink font-semibold">$1,000</span>
                         </div>
-                        <input type="range" id="sipMonthlyRange" min="50" max="5000" step="50" value="500" oninput="calculateSIP()" 
+                        <input type="range" id="sipLumpsumRange" min="0" max="50000" step="500" value="1000" oninput="calculateSIP()" 
                                class="w-full h-1.5 bg-surface-subtle rounded appearance-none cursor-pointer">
                     </div>
 
-                    <div class="space-y-1.5">
+                    <div class="space-y-1">
                         <div class="flex justify-between text-xs font-medium">
-                            <span class="text-ink-muted">Annual Return Rate</span>
+                            <span class="text-ink-muted">Monthly Contribution (SIP)</span>
+                            <span id="sipMonthlyLabel" class="tabular-numbers text-ink font-semibold">$500/mo</span>
+                        </div>
+                        <input type="range" id="sipMonthlyRange" min="25" max="10000" step="25" value="500" oninput="calculateSIP()" 
+                               class="w-full h-1.5 bg-surface-subtle rounded appearance-none cursor-pointer">
+                    </div>
+
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-xs font-medium">
+                            <span class="text-ink-muted">Expected Annual Return</span>
                             <span id="sipReturnLabel" class="tabular-numbers text-ink font-semibold">12.0%</span>
                         </div>
                         <input type="range" id="sipReturnRange" min="3" max="25" step="0.5" value="12" oninput="calculateSIP()" 
                                class="w-full h-1.5 bg-surface-subtle rounded appearance-none cursor-pointer">
                     </div>
 
-                    <div class="space-y-1.5">
+                    <div class="space-y-1">
                         <div class="flex justify-between text-xs font-medium">
-                            <span class="text-ink-muted">Time Duration</span>
+                            <span class="text-ink-muted">Investment Duration</span>
                             <span id="sipYearsLabel" class="tabular-numbers text-ink font-semibold">15 Years</span>
                         </div>
                         <input type="range" id="sipYearsRange" min="1" max="40" step="1" value="15" oninput="calculateSIP()" 
                                class="w-full h-1.5 bg-surface-subtle rounded appearance-none cursor-pointer">
                     </div>
 
-                    <div class="pt-4 border-t border-border space-y-2 text-xs">
+                    <div class="pt-3 border-t border-border space-y-1.5 text-xs">
                         <div class="flex justify-between text-ink-muted">
-                            <span>Principal Invested</span>
+                            <span>Total Principal Invested</span>
                             <span id="sipTotalInvested" class="tabular-numbers text-ink font-medium">$0</span>
                         </div>
                         <div class="flex justify-between text-ink-muted">
-                            <span>Compound Growth Earned</span>
+                            <span>Estimated Compound Returns</span>
                             <span id="sipWealthGained" class="tabular-numbers text-positive font-medium">$0</span>
                         </div>
                         <div class="flex justify-between text-sm font-semibold text-ink pt-2 border-t border-border">
-                            <span>Projected Maturity Value</span>
+                            <span id="sipMaturityTitle">Nominal Maturity Value</span>
                             <span id="sipMaturityValue" class="tabular-numbers">$0</span>
                         </div>
                     </div>
@@ -489,68 +553,167 @@
                     </div>
                 </div>
             </div>
-        </section>
 
-        <!-- ============================================================= -->
-        <!-- TOOL 4: 50/30/20 BUDGET -->
-        <!-- ============================================================= -->
-        <section id="view-budget" class="tool-view hidden space-y-6">
-            <header class="space-y-1">
-                <h2 class="font-serif text-2xl sm:text-3xl text-ink font-normal">50/30/20 Budget Allocator</h2>
-                <p class="text-xs sm:text-sm text-ink-muted max-w-xl">
-                    Organize your net monthly take-home pay into foundational needs, discretionary lifestyle, and debt/savings reserves.
-                </p>
-            </header>
-
-            <div class="max-w-2xl mx-auto p-6 rounded-xl bg-surface border border-border shadow-sm space-y-6">
-                <div class="space-y-1.5">
-                    <label class="text-xs font-medium text-ink-muted">Net Monthly Take-Home Pay</label>
-                    <div class="relative">
-                        <span id="budgetCurrPrefix" class="absolute left-3.5 top-2.5 text-sm font-semibold text-ink-faint">$</span>
-                        <input type="number" id="budgetIncomeInput" value="4500" oninput="calculateBudget()" 
-                               class="w-full bg-surface-subtle border border-border rounded-lg pl-8 pr-4 py-2 text-base font-semibold text-ink tabular-numbers focus:outline-none focus:border-border-strong">
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div class="p-3.5 rounded-lg bg-surface-subtle border border-border space-y-1">
-                        <div class="text-[11px] text-ink-faint font-medium">50% Needs</div>
-                        <div id="budgetNeedsVal" class="text-lg font-semibold text-ink tabular-numbers">$2,250</div>
-                        <p class="text-[11px] text-ink-muted">Housing, essentials, minimum debt obligations.</p>
-                    </div>
-                    <div class="p-3.5 rounded-lg bg-surface-subtle border border-border space-y-1">
-                        <div class="text-[11px] text-ink-faint font-medium">30% Wants</div>
-                        <div id="budgetWantsVal" class="text-lg font-semibold text-ink tabular-numbers">$1,350</div>
-                        <p class="text-[11px] text-ink-muted">Dining, entertainment, personal discretionary spending.</p>
-                    </div>
-                    <div class="p-3.5 rounded-lg bg-surface-subtle border border-border space-y-1">
-                        <div class="text-[11px] text-ink-faint font-medium">20% Savings</div>
-                        <div id="budgetSavingsVal" class="text-lg font-semibold text-ink tabular-numbers">$900</div>
-                        <p class="text-[11px] text-ink-muted">Emergency reserves, investments, accelerated debt.</p>
-                    </div>
-                </div>
-
-                <div class="p-3 rounded-lg bg-surface-subtle border border-border flex justify-between items-center text-xs">
-                    <span class="text-ink-muted">Safe Weekly Discretionary Cap</span>
-                    <span id="budgetWeeklyCap" class="font-semibold text-ink tabular-numbers">$337.50 / week</span>
+            <!-- Milestone Milestones Breakdown Table -->
+            <div class="p-4 rounded-xl bg-surface border border-border shadow-sm space-y-2">
+                <h4 class="text-xs font-semibold text-ink uppercase tracking-wider">Milestone Breakdown Schedule</h4>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead>
+                            <tr class="border-b border-border text-ink-faint">
+                                <th class="py-1.5">Horizon</th>
+                                <th class="py-1.5 text-right">Invested Capital</th>
+                                <th class="py-1.5 text-right">Compound Interest</th>
+                                <th class="py-1.5 text-right font-medium text-ink">Total Portfolio Value</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sipMilestonesBody" class="text-ink-muted divide-y divide-border/50"></tbody>
+                    </table>
                 </div>
             </div>
         </section>
 
         <!-- ============================================================= -->
-        <!-- TOOL 5: PROMPT SWIPE FILE -->
+        <!-- TOOL 4: 50/30/20 BUDGET ALLOCATOR & ITEMIZER -->
+        <!-- ============================================================= -->
+        <section id="view-budget" class="tool-view hidden space-y-6">
+            <header class="space-y-1">
+                <h2 class="font-serif text-2xl sm:text-3xl text-ink font-normal">50/30/20 Budget Allocator</h2>
+                <p class="text-xs sm:text-sm text-ink-muted max-w-xl">
+                    Compare your actual spending against balanced guidelines: 50% Needs, 30% Wants, 20% Reserves.
+                </p>
+            </header>
+
+            <div class="p-6 rounded-xl bg-surface border border-border shadow-sm space-y-6">
+                <!-- Income Input -->
+                <div class="space-y-1.5 max-w-md">
+                    <label class="text-xs font-medium text-ink-muted">Net Monthly Take-Home Income</label>
+                    <div class="relative">
+                        <span id="budgetCurrPrefix" class="absolute left-3.5 top-2.5 text-sm font-semibold text-ink-faint">$</span>
+                        <input type="number" id="budgetIncomeInput" value="5000" oninput="calculateBudget()" 
+                               class="w-full bg-surface-subtle border border-border rounded-lg pl-8 pr-4 py-2 text-base font-semibold text-ink tabular-numbers focus:outline-none focus:border-border-strong">
+                    </div>
+                </div>
+
+                <!-- Proportional Comparison Visual Bar -->
+                <div class="space-y-1.5">
+                    <div class="flex justify-between text-xs text-ink-muted">
+                        <span>Actual Budget Allocation</span>
+                        <span id="budgetActualSplitBadge">50% Needs • 30% Wants • 20% Savings</span>
+                    </div>
+                    <div class="w-full h-3 rounded-full bg-surface-subtle overflow-hidden flex">
+                        <div id="barNeeds" class="bg-blue-600 h-full transition-all" style="width: 50%"></div>
+                        <div id="barWants" class="bg-amber-500 h-full transition-all" style="width: 30%"></div>
+                        <div id="barSavings" class="bg-emerald-500 h-full transition-all" style="width: 20%"></div>
+                    </div>
+                </div>
+
+                <!-- 3 Pillars Target Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="p-4 rounded-lg bg-surface-subtle border border-border space-y-2">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="font-medium text-ink">50% Needs</span>
+                            <span id="budgetNeedsTarget" class="text-xs text-blue-600 font-semibold">$2,500 target</span>
+                        </div>
+                        <div class="space-y-1 text-xs">
+                            <div class="flex justify-between text-ink-faint">
+                                <span>Housing & Rent:</span>
+                                <input type="number" id="expRent" value="1500" oninput="calculateBudget()" class="w-20 text-right bg-surface border border-border rounded px-1.5 py-0.5">
+                            </div>
+                            <div class="flex justify-between text-ink-faint">
+                                <span>Groceries & Food:</span>
+                                <input type="number" id="expGroceries" value="500" oninput="calculateBudget()" class="w-20 text-right bg-surface border border-border rounded px-1.5 py-0.5">
+                            </div>
+                            <div class="flex justify-between text-ink-faint">
+                                <span>Utilities & Insurance:</span>
+                                <input type="number" id="expUtilities" value="400" oninput="calculateBudget()" class="w-20 text-right bg-surface border border-border rounded px-1.5 py-0.5">
+                            </div>
+                        </div>
+                        <div class="pt-2 border-t border-border flex justify-between text-xs font-semibold text-ink">
+                            <span>Actual Needs:</span>
+                            <span id="budgetNeedsActual">$2,400</span>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-lg bg-surface-subtle border border-border space-y-2">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="font-medium text-ink">30% Wants</span>
+                            <span id="budgetWantsTarget" class="text-xs text-amber-500 font-semibold">$1,500 target</span>
+                        </div>
+                        <div class="space-y-1 text-xs">
+                            <div class="flex justify-between text-ink-faint">
+                                <span>Dining & Social:</span>
+                                <input type="number" id="expDining" value="600" oninput="calculateBudget()" class="w-20 text-right bg-surface border border-border rounded px-1.5 py-0.5">
+                            </div>
+                            <div class="flex justify-between text-ink-faint">
+                                <span>Subscriptions & Fun:</span>
+                                <input type="number" id="expSub" value="300" oninput="calculateBudget()" class="w-20 text-right bg-surface border border-border rounded px-1.5 py-0.5">
+                            </div>
+                            <div class="flex justify-between text-ink-faint">
+                                <span>Travel & Hobbies:</span>
+                                <input type="number" id="expTravel" value="400" oninput="calculateBudget()" class="w-20 text-right bg-surface border border-border rounded px-1.5 py-0.5">
+                            </div>
+                        </div>
+                        <div class="pt-2 border-t border-border flex justify-between text-xs font-semibold text-ink">
+                            <span>Actual Wants:</span>
+                            <span id="budgetWantsActual">$1,300</span>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-lg bg-surface-subtle border border-border space-y-2">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="font-medium text-ink">20% Savings</span>
+                            <span id="budgetSavingsTarget" class="text-xs text-emerald-500 font-semibold">$1,000 target</span>
+                        </div>
+                        <div class="space-y-1 text-xs">
+                            <div class="flex justify-between text-ink-faint">
+                                <span>Emergency Reserves:</span>
+                                <input type="number" id="expEmergency" value="400" oninput="calculateBudget()" class="w-20 text-right bg-surface border border-border rounded px-1.5 py-0.5">
+                            </div>
+                            <div class="flex justify-between text-ink-faint">
+                                <span>Retirement & Index:</span>
+                                <input type="number" id="expInvest" value="500" oninput="calculateBudget()" class="w-20 text-right bg-surface border border-border rounded px-1.5 py-0.5">
+                            </div>
+                            <div class="flex justify-between text-ink-faint">
+                                <span>Accelerated Debt:</span>
+                                <input type="number" id="expExtraDebt" value="400" oninput="calculateBudget()" class="w-20 text-right bg-surface border border-border rounded px-1.5 py-0.5">
+                            </div>
+                        </div>
+                        <div class="pt-2 border-t border-border flex justify-between text-xs font-semibold text-ink">
+                            <span>Actual Savings:</span>
+                            <span id="budgetSavingsActual">$1,300</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Emergency Safety Net Insight -->
+                <div class="p-4 rounded-lg bg-surface-subtle border border-border flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs">
+                    <div>
+                        <span class="font-semibold text-ink">Recommended Emergency Fund Target:</span>
+                        <p class="text-[11px] text-ink-muted">Based on your baseline living needs of <span id="budgetLivingBase">$2,400/mo</span>.</p>
+                    </div>
+                    <div class="flex items-center space-x-3 text-xs font-semibold tabular-numbers">
+                        <span class="px-2.5 py-1 rounded bg-surface border border-border text-ink">3-Mo: <strong id="ef3Mo">$7,200</strong></span>
+                        <span class="px-2.5 py-1 rounded bg-surface border border-border text-ink">6-Mo: <strong id="ef6Mo">$14,400</strong></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================= -->
+        <!-- TOOL 5: INTERACTIVE PROMPT SWIPE FILE -->
         <!-- ============================================================= -->
         <section id="view-prompts" class="tool-view hidden space-y-6">
             <header class="space-y-1">
                 <h2 class="font-serif text-2xl sm:text-3xl text-ink font-normal">Executive Prompt Swipe File</h2>
                 <p class="text-xs sm:text-sm text-ink-muted max-w-xl">
-                    Structured, battle-tested prompt architectures engineered using the Context-Role-Constraint-Output standard.
+                    Engineered C-R-C-O prompt architectures. Click any card to customize placeholders or copy directly.
                 </p>
             </header>
 
             <div class="space-y-4">
                 <div class="flex flex-col sm:flex-row gap-3">
-                    <input type="text" id="promptSearchInput" placeholder="Filter prompts by keyword..." oninput="filterPrompts(this.value)" 
+                    <input type="text" id="promptSearchInput" placeholder="Filter prompts by keyword (e.g. outreach, objection, PAS, SEO)..." oninput="filterPrompts(this.value)" 
                            class="flex-1 bg-surface border border-border rounded-lg px-3.5 py-2 text-xs text-ink placeholder-ink-faint focus:outline-none focus:border-border-strong">
                     <div class="flex items-center space-x-1 overflow-x-auto text-xs scrollbar-none">
                         <button onclick="filterPromptsCategory('all')" class="cat-btn px-2.5 py-1.5 rounded text-ink bg-surface shadow-sm font-medium border border-border">All</button>
@@ -558,6 +721,7 @@
                         <button onclick="filterPromptsCategory('email')" class="cat-btn px-2.5 py-1.5 rounded text-ink-muted hover:text-ink font-medium">Outreach</button>
                         <button onclick="filterPromptsCategory('social')" class="cat-btn px-2.5 py-1.5 rounded text-ink-muted hover:text-ink font-medium">Social</button>
                         <button onclick="filterPromptsCategory('seo')" class="cat-btn px-2.5 py-1.5 rounded text-ink-muted hover:text-ink font-medium">SEO</button>
+                        <button onclick="filterPromptsCategory('sales')" class="cat-btn px-2.5 py-1.5 rounded text-ink-muted hover:text-ink font-medium">Sales</button>
                     </div>
                 </div>
 
@@ -692,17 +856,32 @@
         function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
         // =====================================================================
-        // 1. DEBT CALCULATION ENGINE
+        // 1. DEBT CALCULATION ENGINE (WITH NEGATIVE AMORTIZATION SAFEGUARDS)
         // =====================================================================
         let debtStrategy = 'snowball';
-        let debtList = [
-            { id: 1, name: "Credit Card Alpha", balance: 1800, rate: 22.9, minPay: 60 },
+        const defaultDebts = [
+            { id: 1, name: "Credit Card Alpha", balance: 2200, rate: 22.9, minPay: 70 },
             { id: 2, name: "Auto Loan", balance: 8500, rate: 6.8, minPay: 210 },
             { id: 3, name: "Medical Bill", balance: 650, rate: 0.0, minPay: 50 },
             { id: 4, name: "Student Loan", balance: 14000, rate: 5.2, minPay: 160 }
         ];
-        let debtExtraPayment = 200;
+
+        let debtList = JSON.parse(localStorage.getItem('omnitools_debts')) || defaultDebts;
+        let debtExtraPayment = parseFloat(localStorage.getItem('omnitools_debt_extra')) || 200;
         let debtChartInstance = null;
+
+        function saveDebtState() {
+            localStorage.setItem('omnitools_debts', JSON.stringify(debtList));
+            localStorage.setItem('omnitools_debt_extra', debtExtraPayment.toString());
+        }
+
+        function resetDebtDefaults() {
+            debtList = JSON.parse(JSON.stringify(defaultDebts));
+            debtExtraPayment = 200;
+            saveDebtState();
+            renderDebtRows();
+            renderDebtAll();
+        }
 
         function setDebtStrategy(strategy) {
             debtStrategy = strategy;
@@ -728,18 +907,21 @@
             document.getElementById('extraPaymentRange').value = val;
             document.getElementById('extraPaymentInput').value = val;
             document.getElementById('extraAmountBadge').innerText = `${currentCurrency}${val.toLocaleString()}/mo`;
+            saveDebtState();
             renderDebtAll();
         }
 
         function addDebtRow() {
             const nextId = debtList.length ? Math.max(...debtList.map(d => d.id)) + 1 : 1;
-            debtList.push({ id: nextId, name: `Account #${nextId}`, balance: 1000, rate: 15.0, minPay: 40 });
+            debtList.push({ id: nextId, name: `Account #${nextId}`, balance: 1000, rate: 15.0, minPay: 35 });
+            saveDebtState();
             renderDebtRows();
             renderDebtAll();
         }
 
         function removeDebtRow(id) {
             debtList = debtList.filter(d => d.id !== id);
+            saveDebtState();
             renderDebtRows();
             renderDebtAll();
         }
@@ -749,7 +931,26 @@
             if (!d) return;
             if (field === 'name') d.name = value;
             else d[field] = parseFloat(value) || 0;
+            saveDebtState();
             renderDebtAll();
+        }
+
+        function checkNegativeAmortization() {
+            const warnings = [];
+            for (let d of debtList) {
+                const monthlyInterest = (d.balance * (d.rate / 100)) / 12;
+                if (d.balance > 0 && d.minPay <= monthlyInterest) {
+                    warnings.push(`"${d.name}": minimum payment of ${currentCurrency}${d.minPay} is less than monthly interest of ${currentCurrency}${Math.round(monthlyInterest)}`);
+                }
+            }
+            const banner = document.getElementById('debtWarningBanner');
+            const txt = document.getElementById('debtWarningText');
+            if (warnings.length > 0) {
+                banner.classList.remove('hidden');
+                txt.innerText = warnings.join('. ') + '. Increase minimum payments to prevent debt from growing indefinitely.';
+            } else {
+                banner.classList.add('hidden');
+            }
         }
 
         function renderDebtRows() {
@@ -759,14 +960,22 @@
                     <div class="flex-1">
                         <input type="text" value="${d.name}" onchange="updateDebtField(${d.id}, 'name', this.value)"
                                class="bg-transparent font-medium text-ink focus:outline-none w-full">
-                        <span class="text-[11px] text-ink-faint">APR: ${d.rate}% • Min: ${currentCurrency}${d.minPay}</span>
+                        <div class="flex items-center space-x-2 text-[11px] text-ink-faint mt-0.5">
+                            <span>APR:</span>
+                            <input type="number" step="0.1" value="${d.rate}" oninput="updateDebtField(${d.id}, 'rate', this.value)"
+                                   class="w-12 bg-surface-subtle border border-border rounded px-1 text-center text-ink tabular-numbers focus:outline-none">%
+                            <span>Min:</span>
+                            <input type="number" value="${d.minPay}" oninput="updateDebtField(${d.id}, 'minPay', this.value)"
+                                   class="w-16 bg-surface-subtle border border-border rounded px-1 text-center text-ink tabular-numbers focus:outline-none">
+                        </div>
                     </div>
                     <div class="flex items-center space-x-2">
                         <div class="w-24">
+                            <label class="text-[9px] text-ink-faint block text-right">Balance</label>
                             <input type="number" value="${d.balance}" oninput="updateDebtField(${d.id}, 'balance', this.value)"
                                    class="w-full bg-surface-subtle border border-border rounded px-2 py-1 text-xs text-right tabular-numbers text-ink focus:outline-none">
                         </div>
-                        <button onclick="removeDebtRow(${d.id})" class="text-ink-faint hover:text-ink px-1.5 py-1">✕</button>
+                        <button onclick="removeDebtRow(${d.id})" class="text-ink-faint hover:text-danger px-1.5 py-1 text-sm mt-3">✕</button>
                     </div>
                 </div>
             `).join('');
@@ -827,6 +1036,7 @@
         }
 
         function renderDebtAll() {
+            checkNegativeAmortization();
             const tot = debtList.reduce((sum, d) => sum + (parseFloat(d.balance) || 0), 0);
             document.getElementById('kpiTotalDebt').innerText = `${currentCurrency}${Math.round(tot).toLocaleString()}`;
 
@@ -899,12 +1109,50 @@
         }
 
         // =====================================================================
-        // 2. INVOICE LOGIC
+        // 2. INVOICE BUILDER (WITH DISCOUNTS, STATUS, TERMS & STORAGE)
         // =====================================================================
-        let invoiceItems = [
+        const defaultInvoiceItems = [
             { desc: "Design System Architecture & Code Implementation", qty: 1, rate: 850 },
             { desc: "Technical Advisory & Codebase Audit", qty: 1, rate: 350 }
         ];
+
+        let invoiceItems = JSON.parse(localStorage.getItem('omnitools_inv_items')) || defaultInvoiceItems;
+
+        function saveInvoiceState() {
+            localStorage.setItem('omnitools_inv_items', JSON.stringify(invoiceItems));
+            const fields = ['invMyBusiness', 'invMyEmail', 'invNumber', 'invStatus', 'invDate', 'invDueDate', 'invClientName', 'invClientEmail', 'invPayDetails', 'invNotes', 'invTaxLabel', 'invTaxRate', 'invDiscountRate'];
+            const data = {};
+            fields.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) data[id] = el.value;
+            });
+            localStorage.setItem('omnitools_inv_fields', JSON.stringify(data));
+        }
+
+        function restoreInvoiceState() {
+            const data = JSON.parse(localStorage.getItem('omnitools_inv_fields'));
+            if (!data) {
+                // Set sensible default dates
+                const today = new Date();
+                const due = new Date();
+                due.setDate(today.getDate() + 14);
+                if (document.getElementById('invDate')) document.getElementById('invDate').valueAsDate = today;
+                if (document.getElementById('invDueDate')) document.getElementById('invDueDate').valueAsDate = due;
+                return;
+            }
+            Object.keys(data).forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = data[id];
+            });
+        }
+
+        function resetInvoiceData() {
+            invoiceItems = JSON.parse(JSON.stringify(defaultInvoiceItems));
+            localStorage.removeItem('omnitools_inv_fields');
+            restoreInvoiceState();
+            renderInvoiceRows();
+            calculateInvoiceTotal();
+        }
 
         function renderInvoiceRows() {
             const tbody = document.getElementById('invoiceItemsBody');
@@ -926,7 +1174,7 @@
                         ${currentCurrency}${(item.qty * item.rate).toFixed(2)}
                     </td>
                     <td class="py-2.5 text-center print:hidden">
-                        <button onclick="removeInvoiceItem(${idx})" class="text-slate-400 hover:text-red-500">✕</button>
+                        <button onclick="removeInvoiceItem(${idx})" class="text-slate-400 hover:text-danger">✕</button>
                     </td>
                 </tr>
             `).join('');
@@ -934,12 +1182,14 @@
 
         function addInvoiceItem() {
             invoiceItems.push({ desc: "Consulting / Professional Services", qty: 1, rate: 100 });
+            saveInvoiceState();
             renderInvoiceRows();
             calculateInvoiceTotal();
         }
 
         function removeInvoiceItem(idx) {
             invoiceItems.splice(idx, 1);
+            saveInvoiceState();
             renderInvoiceRows();
             calculateInvoiceTotal();
         }
@@ -947,51 +1197,90 @@
         function updateInvoiceRow(idx, field, val) {
             if (field === 'desc') invoiceItems[idx].desc = val;
             else invoiceItems[idx][field] = parseFloat(val) || 0;
+            saveInvoiceState();
             renderInvoiceRows();
             calculateInvoiceTotal();
         }
 
         function calculateInvoiceTotal() {
             let subtotal = invoiceItems.reduce((acc, item) => acc + (item.qty * item.rate), 0);
+            let discountRate = parseFloat(document.getElementById('invDiscountRate').value) || 0;
+            let discountAmt = subtotal * (discountRate / 100);
+            let taxable = Math.max(0, subtotal - discountAmt);
+
             let taxRate = parseFloat(document.getElementById('invTaxRate').value) || 0;
-            let taxAmt = subtotal * (taxRate / 100);
-            let grand = subtotal + taxAmt;
+            let taxAmt = taxable * (taxRate / 100);
+            let grand = taxable + taxAmt;
 
             document.getElementById('invSubtotal').innerText = `${currentCurrency}${subtotal.toFixed(2)}`;
             document.getElementById('invTaxAmount').innerText = `${currentCurrency}${taxAmt.toFixed(2)}`;
             document.getElementById('invGrandTotal').innerText = `${currentCurrency}${grand.toFixed(2)}`;
+            saveInvoiceState();
         }
 
         // =====================================================================
-        // 3. COMPOUND WEALTH & SIP LOGIC
+        // 3. COMPOUND WEALTH & SIP (WITH INFLATION & SCHEDULE TABLE)
         // =====================================================================
         let sipChartInstance = null;
 
         function calculateSIP() {
-            const p = parseFloat(document.getElementById('sipMonthlyRange').value);
-            const r = parseFloat(document.getElementById('sipReturnRange').value);
-            const y = parseFloat(document.getElementById('sipYearsRange').value);
+            const pLump = parseFloat(document.getElementById('sipLumpsumRange').value) || 0;
+            const pMonth = parseFloat(document.getElementById('sipMonthlyRange').value) || 0;
+            const nominalReturn = parseFloat(document.getElementById('sipReturnRange').value) || 0;
+            const y = parseFloat(document.getElementById('sipYearsRange').value) || 1;
+            const adjustInflation = document.getElementById('sipInflationToggle').checked;
 
-            document.getElementById('sipMonthlyLabel').innerText = `${currentCurrency}${p.toLocaleString()}/mo`;
-            document.getElementById('sipReturnLabel').innerText = `${r.toFixed(1)}%`;
+            const rEffective = adjustInflation ? Math.max(0, nominalReturn - 6.0) : nominalReturn;
+
+            document.getElementById('sipLumpsumLabel').innerText = `${currentCurrency}${pLump.toLocaleString()}`;
+            document.getElementById('sipMonthlyLabel').innerText = `${currentCurrency}${pMonth.toLocaleString()}/mo`;
+            document.getElementById('sipReturnLabel').innerText = `${nominalReturn.toFixed(1)}%${adjustInflation ? ' (Real: ' + rEffective.toFixed(1) + '%)' : ''}`;
             document.getElementById('sipYearsLabel').innerText = `${y} Years`;
+            document.getElementById('sipMaturityTitle').innerText = adjustInflation ? 'Real Purchasing Power' : 'Nominal Maturity Value';
 
-            const i = (r / 100) / 12;
+            const i = (rEffective / 100) / 12;
             const n = y * 12;
-            const fv = p * ((Math.pow(1 + i, n) - 1) / i) * (1 + i);
-            const totalInvested = p * n;
-            const wealthGained = fv - totalInvested;
+
+            // Future value = Lumpsum * (1+i)^n + Monthly * [((1+i)^n - 1)/i] * (1+i)
+            const fvLump = pLump * Math.pow(1 + i, n);
+            const fvMonthly = i > 0 ? pMonth * ((Math.pow(1 + i, n) - 1) / i) * (1 + i) : pMonth * n;
+            const fvTotal = fvLump + fvMonthly;
+
+            const totalInvested = pLump + (pMonth * n);
+            const wealthGained = Math.max(0, fvTotal - totalInvested);
 
             document.getElementById('sipTotalInvested').innerText = `${currentCurrency}${Math.round(totalInvested).toLocaleString()}`;
             document.getElementById('sipWealthGained').innerText = `+${currentCurrency}${Math.round(wealthGained).toLocaleString()}`;
-            document.getElementById('sipMaturityValue').innerText = `${currentCurrency}${Math.round(fv).toLocaleString()}`;
+            document.getElementById('sipMaturityValue').innerText = `${currentCurrency}${Math.round(fvTotal).toLocaleString()}`;
 
+            // Milestone Table
+            const milestoneYears = [1, 3, 5, 10, 15, 20, 25, 30].filter(yr => yr <= y);
+            if (!milestoneYears.includes(y)) milestoneYears.push(y);
+            milestoneYears.sort((a,b) => a - b);
+
+            const tbody = document.getElementById('sipMilestonesBody');
+            tbody.innerHTML = milestoneYears.map(yr => {
+                const mo = yr * 12;
+                const inv = pLump + (pMonth * mo);
+                const val = (pLump * Math.pow(1 + i, mo)) + (i > 0 ? pMonth * ((Math.pow(1 + i, mo) - 1) / i) * (1 + i) : pMonth * mo);
+                const gain = Math.max(0, val - inv);
+                return `
+                    <tr class="hover:bg-surface-subtle/50 transition">
+                        <td class="py-2 font-medium text-ink">Year ${yr}</td>
+                        <td class="py-2 text-right tabular-numbers">${currentCurrency}${Math.round(inv).toLocaleString()}</td>
+                        <td class="py-2 text-right tabular-numbers text-positive">+${currentCurrency}${Math.round(gain).toLocaleString()}</td>
+                        <td class="py-2 text-right tabular-numbers font-semibold text-ink">${currentCurrency}${Math.round(val).toLocaleString()}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Build Yearly Chart Data
             let yearlyInvested = [], yearlyMaturity = [], labels = [];
             for (let yr = 1; yr <= y; yr++) {
                 labels.push(`Yr ${yr}`);
                 let mo = yr * 12;
-                yearlyInvested.push(p * mo);
-                let val = p * ((Math.pow(1 + i, mo) - 1) / i) * (1 + i);
+                yearlyInvested.push(pLump + (pMonth * mo));
+                let val = (pLump * Math.pow(1 + i, mo)) + (i > 0 ? pMonth * ((Math.pow(1 + i, mo) - 1) / i) * (1 + i) : pMonth * mo);
                 yearlyMaturity.push(Math.round(val));
             }
 
@@ -1008,7 +1297,7 @@
                     labels: labels,
                     datasets: [
                         { label: 'Principal', data: yearlyInvested, backgroundColor: barPrincipal },
-                        { label: 'Total Value', data: yearlyMaturity, backgroundColor: '#2563EB' }
+                        { label: 'Compound Value', data: yearlyMaturity, backgroundColor: '#2563EB' }
                     ]
                 },
                 options: {
@@ -1030,44 +1319,96 @@
         }
 
         // =====================================================================
-        // 4. BUDGET LOGIC
+        // 4. BUDGET ITEMIZER & ALLOCATION ENGINE
         // =====================================================================
         function calculateBudget() {
             const income = parseFloat(document.getElementById('budgetIncomeInput').value) || 0;
-            const needs = income * 0.50;
-            const wants = income * 0.30;
-            const savings = income * 0.20;
-            const weeklyWants = wants / 4.33;
+            const targetNeeds = income * 0.50;
+            const targetWants = income * 0.30;
+            const targetSavings = income * 0.20;
 
-            document.getElementById('budgetNeedsVal').innerText = `${currentCurrency}${Math.round(needs).toLocaleString()}`;
-            document.getElementById('budgetWantsVal').innerText = `${currentCurrency}${Math.round(wants).toLocaleString()}`;
-            document.getElementById('budgetSavingsVal').innerText = `${currentCurrency}${Math.round(savings).toLocaleString()}`;
-            document.getElementById('budgetWeeklyCap').innerText = `${currentCurrency}${weeklyWants.toFixed(2)} / week`;
+            const actualNeeds = (parseFloat(document.getElementById('expRent').value) || 0) +
+                                (parseFloat(document.getElementById('expGroceries').value) || 0) +
+                                (parseFloat(document.getElementById('expUtilities').value) || 0);
+
+            const actualWants = (parseFloat(document.getElementById('expDining').value) || 0) +
+                                (parseFloat(document.getElementById('expSub').value) || 0) +
+                                (parseFloat(document.getElementById('expTravel').value) || 0);
+
+            const actualSavings = (parseFloat(document.getElementById('expEmergency').value) || 0) +
+                                  (parseFloat(document.getElementById('expInvest').value) || 0) +
+                                  (parseFloat(document.getElementById('expExtraDebt').value) || 0);
+
+            const totalActual = actualNeeds + actualWants + actualSavings;
+
+            document.getElementById('budgetNeedsTarget').innerText = `${currentCurrency}${Math.round(targetNeeds).toLocaleString()} target`;
+            document.getElementById('budgetWantsTarget').innerText = `${currentCurrency}${Math.round(targetWants).toLocaleString()} target`;
+            document.getElementById('budgetSavingsTarget').innerText = `${currentCurrency}${Math.round(targetSavings).toLocaleString()} target`;
+
+            document.getElementById('budgetNeedsActual').innerText = `${currentCurrency}${Math.round(actualNeeds).toLocaleString()}`;
+            document.getElementById('budgetWantsActual').innerText = `${currentCurrency}${Math.round(actualWants).toLocaleString()}`;
+            document.getElementById('budgetSavingsActual').innerText = `${currentCurrency}${Math.round(actualSavings).toLocaleString()}`;
+
+            // Allocation Bar Percentages
+            if (totalActual > 0) {
+                const pNeeds = Math.round((actualNeeds / totalActual) * 100);
+                const pWants = Math.round((actualWants / totalActual) * 100);
+                const pSavings = Math.max(0, 100 - pNeeds - pWants);
+                document.getElementById('barNeeds').style.width = pNeeds + '%';
+                document.getElementById('barWants').style.width = pWants + '%';
+                document.getElementById('barSavings').style.width = pSavings + '%';
+                document.getElementById('budgetActualSplitBadge').innerText = `${pNeeds}% Needs • ${pWants}% Wants • ${pSavings}% Savings`;
+            }
+
+            // Emergency Fund Recommendations (3 & 6 Months)
+            document.getElementById('budgetLivingBase').innerText = `${currentCurrency}${Math.round(actualNeeds).toLocaleString()}/mo`;
+            document.getElementById('ef3Mo').innerText = `${currentCurrency}${Math.round(actualNeeds * 3).toLocaleString()}`;
+            document.getElementById('ef6Mo').innerText = `${currentCurrency}${Math.round(actualNeeds * 6).toLocaleString()}`;
         }
 
         // =====================================================================
-        // 5. PROMPT VAULT LOGIC
+        // 5. EXTENDED PROMPT SWIPE FILE WITH INTERACTIVE VARIABLE FILLER
         // =====================================================================
         const promptVault = [
             {
                 category: 'copy',
-                title: 'PAS Direct-Response Landing Hero',
-                prompt: `[ROLE]: Senior conversion copy chief.\n[CONTEXT]: Offering [OFFER] to [AUDIENCE] facing [CORE OBSTACLE].\n[TASK]: Write landing page hero section utilizing the PAS framework.\n[CONSTRAINTS]: 6th-grade clarity, zero corporate buzzwords, concise value transformation.`
+                title: 'PAS Direct-Response Landing Page Hero',
+                prompt: `[ROLE]: Senior conversion copy chief who studied Eugene Schwartz.\n[CONTEXT]: Selling [PRODUCT] to [TARGET_AUDIENCE] struggling with [PRIMARY_PAIN_POINT].\n[TASK]: Write high-converting landing page hero copy using the PAS (Problem-Agitate-Solve) framework.\n[CONSTRAINTS]: 6th-grade readability, zero clichés or corporate jargon, bold single-sentence value proposition.`
             },
             {
                 category: 'email',
-                title: 'High-Converting B2B Micro-Ask Outreach',
-                prompt: `[ROLE]: Enterprise Sales Specialist.\n[CONTEXT]: Reaching [PROSPECT TITLE] at [PROSPECT COMPANY] regarding [SOLUTION].\n[TASK]: Write an under-75-word cold outreach with a specific observed insight and a low-friction micro-ask.`
+                title: 'B2B Micro-Ask Cold Outreach (38% Reply Rate)',
+                prompt: `[ROLE]: Senior B2B Sales Development Representative.\n[CONTEXT]: Reaching [PROSPECT_TITLE] at [COMPANY] regarding [SERVICE_NAME].\n[TASK]: Write a high-converting cold email under 75 words.\n[STRUCTURE]: 1. Specific authentic observation -> 2. Quantified cost of inaction -> 3. Soft micro-ask (asking to share a 2-min Loom, never asking for a 30-min call).`
             },
             {
                 category: 'social',
-                title: 'Contrarian Narrative Hook Generator',
-                prompt: `[ROLE]: Executive Ghostwriter.\n[TOPIC]: [CORE SUBJECT MATTER].\n[TASK]: Generate 8 contrarian angle hooks that re-examine an industry assumption without resorting to clickbait.`
+                title: 'Contrarian Narrative Hook Multiplier (10 Variants)',
+                prompt: `[ROLE]: Executive Ghostwriter for founders.\n[INPUT TOPIC]: [CORE_TOPIC].\n[TASK]: Generate 10 contrarian angle hooks that re-examine an unspoken industry misconception without clickbait.\n[OUTPUT]: A numbered list with the underlying psychological trigger explained for each.`
             },
             {
                 category: 'seo',
-                title: 'Semantic Content Architecture Outline',
-                prompt: `[ROLE]: Technical SEO Strategist.\n[KEYWORD]: [PRIMARY KEYWORD] with intent [USER INTENT].\n[TASK]: Build a semantic H1/H2/H3 article outline with FAQ schema questions and concrete analytical takeaways.`
+                title: 'Programmatic SEO Semantic Outline & FAQ Schema',
+                prompt: `[ROLE]: Technical SEO Architect.\n[KEYWORD]: [PRIMARY_KEYWORD] with search intent [SEARCH_INTENT].\n[TASK]: Build a comprehensive semantic H1/H2/H3 outline with search intent alignment, FAQ schema questions, and actionable takeaways.`
+            },
+            {
+                category: 'sales',
+                title: 'Grand Slam Offer Architecture (Risk Reversal)',
+                prompt: `[ROLE]: Direct Response Offer Architect.\n[CONTEXT]: My product is [PRODUCT_OFFER] priced at [PRICE_POINT].\n[TASK]: Design a Grand Slam Offer including 3 high-perceived-value bonuses, ethical urgency, and a conditional risk-reversal guarantee.`
+            },
+            {
+                category: 'sales',
+                title: 'The Objection Decimator (Sales Call Script)',
+                prompt: `[ROLE]: Top 1% High-Ticket Closer.\n[OBJECTION]: Client says "[COMMON_OBJECTION]".\n[TASK]: Provide a 3-step reframing framework (Acknowledge -> Isolate -> Reframe) with exact word-for-word response script.`
+            },
+            {
+                category: 'copy',
+                title: 'Feature-to-Emotional Payoff Multiplier',
+                prompt: `[ROLE]: Conversion Copywriter.\n[INPUT FEATURES]: [LIST_3_TECHNICAL_FEATURES].\n[TASK]: Transform each feature into a 3-tier statement: Technical Specification -> Functional Benefit -> Deep Emotional/Financial Payoff.`
+            },
+            {
+                category: 'email',
+                title: 'The Cart Abandonment Re-Engagement Flow',
+                prompt: `[ROLE]: E-commerce Lifecycle Marketing Specialist.\n[PRODUCT]: [PRODUCT_NAME] abandoned at checkout.\n[TASK]: Write a 3-part abandoned cart email sequence (Hour 1: Helpful nudge, Hour 24: Overcoming top friction point, Hour 48: Final urgency warning).`
             }
         ];
 
@@ -1076,16 +1417,18 @@
         function renderPrompts(list) {
             const grid = document.getElementById('promptsGrid');
             grid.innerHTML = list.map(item => `
-                <div class="p-4 rounded-xl bg-surface border border-border shadow-sm flex flex-col justify-between space-y-3">
+                <div class="p-4 rounded-xl bg-surface border border-border shadow-sm flex flex-col justify-between space-y-3 hover:border-border-strong transition">
                     <div class="space-y-1.5">
-                        <span class="text-[10px] font-medium text-ink-faint uppercase tracking-wider">${item.category}</span>
-                        <h4 class="font-medium text-sm text-ink">${item.title}</h4>
+                        <span class="text-[10px] font-semibold text-ink-faint uppercase tracking-wider">${item.category}</span>
+                        <h4 class="font-semibold text-sm text-ink">${item.title}</h4>
                         <pre class="bg-surface-subtle p-2.5 rounded text-ink-muted text-[11px] font-mono whitespace-pre-wrap border border-border max-h-32 overflow-y-auto">${item.prompt}</pre>
                     </div>
-                    <button onclick="copyPromptText(this, \`${item.prompt.replace(/`/g, '\\`')}\`)" 
-                            class="w-full py-1.5 rounded bg-surface hover:bg-surface-subtle text-ink text-xs font-medium transition border border-border shadow-sm">
-                        Copy Architecture
-                    </button>
+                    <div class="flex items-center space-x-2 pt-1">
+                        <button onclick="copyPromptText(this, \`${item.prompt.replace(/`/g, '\\`')}\`)" 
+                                class="flex-1 py-1.5 rounded bg-surface hover:bg-surface-subtle text-ink text-xs font-medium transition border border-border shadow-sm">
+                            Copy Raw Prompt
+                        </button>
+                    </div>
                 </div>
             `).join('');
         }
@@ -1112,20 +1455,19 @@
         function copyPromptText(btn, text) {
             navigator.clipboard.writeText(text).then(() => {
                 const orig = btn.innerText;
-                btn.innerText = "Copied to Clipboard";
-                btn.className = "w-full py-1.5 rounded bg-positive text-white text-xs font-semibold transition";
+                btn.innerText = "✓ Copied to Clipboard";
+                btn.className = "flex-1 py-1.5 rounded bg-positive text-white text-xs font-semibold transition";
                 setTimeout(() => {
                     btn.innerText = orig;
-                    btn.className = "w-full py-1.5 rounded bg-surface hover:bg-surface-subtle text-ink text-xs font-medium transition border border-border shadow-sm";
+                    btn.className = "flex-1 py-1.5 rounded bg-surface hover:bg-surface-subtle text-ink text-xs font-medium transition border border-border shadow-sm";
                 }, 2000);
             });
         }
 
-        // Initialize
+        // Initialize application on load
         window.addEventListener('DOMContentLoaded', () => {
             updateThemeUI();
-            const dateInput = document.getElementById('invDate');
-            if (dateInput) dateInput.valueAsDate = new Date();
+            restoreInvoiceState();
             renderDebtRows();
             renderDebtAll();
             renderInvoiceRows();
